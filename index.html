@@ -1,0 +1,3474 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <title>ポケット図鑑 | POCKET ZUKAN</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;500;700&family=Zen+Maru+Gothic:wght@500;700&display=swap" rel="stylesheet">
+  <style>
+    /* ==========================================================================
+       1. Design Tokens & Theme Variables
+       ========================================================================== */
+    :root {
+      --bg-page: #FAF9F5;
+      --bg-surface: #FFFFFF;
+      --bg-subtle: #F3F1EA;
+      --border-soft: #EFECE4;
+      --border-strong: #E2DDD1;
+
+      --ink: #2B2D34;
+      --ink-muted: #767B87;
+      --ink-light: #9EA2AE;
+
+      /* 3-Color "ずらし面" Palette (Customizable in Settings) */
+      --c-pink: #F7B9C9;
+      --c-yellow: #FBE295;
+      --c-blue: #AEDBF5;
+
+      /* Soft Pastel Tints */
+      --tint-pink: color-mix(in srgb, var(--c-pink) 24%, #FFFFFF);
+      --tint-yellow: color-mix(in srgb, var(--c-yellow) 28%, #FFFFFF);
+      --tint-blue: color-mix(in srgb, var(--c-blue) 24%, #FFFFFF);
+
+      /* Floating Bottom Nav */
+      --nav-bg: #1F2229;
+      --nav-muted: #8E93A0;
+
+      /* Shadows & Radii */
+      --shadow-card: 0 6px 20px rgba(43, 45, 52, 0.04);
+      --shadow-hover: 0 12px 28px rgba(43, 45, 52, 0.08);
+      --shadow-nav: 0 14px 36px rgba(31, 34, 41, 0.22);
+      --radius-card: 20px;
+      --radius-modal: 24px;
+      --radius-pill: 9999px;
+
+      /* Typography */
+      --font-display: 'Zen Maru Gothic', 'Hiragino Maru Gothic ProN', 'Yu Gothic', sans-serif;
+      --font-body: 'Noto Sans JP', 'Hiragino Sans', 'Yu Gothic UI', sans-serif;
+      --ease-spring: cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html {
+      font-size: 16px;
+      -webkit-tap-highlight-color: transparent;
+      scroll-behavior: smooth;
+    }
+
+    body {
+      font-family: var(--font-body);
+      background-color: var(--bg-page);
+      color: var(--ink);
+      line-height: 1.65;
+      min-height: 100vh;
+      overflow-x: hidden;
+      padding-bottom: calc(114px + env(safe-area-inset-bottom, 0px));
+    }
+
+    button, input, textarea, select {
+      font-family: inherit;
+      font-size: inherit;
+      color: inherit;
+    }
+
+    button {
+      cursor: pointer;
+      background: none;
+      border: none;
+    }
+
+    button:focus-visible,
+    input:focus-visible,
+    textarea:focus-visible,
+    select:focus-visible {
+      outline: 2.5px solid var(--c-blue);
+      outline-offset: 2px;
+    }
+
+    .tabular-nums {
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* ==========================================================================
+       2. Strict SVG Sizing Safety (Prevents Giant Icons)
+       ========================================================================== */
+    .icon-slot {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      line-height: 0;
+      overflow: hidden;
+    }
+
+    .icon-slot > svg,
+    .icon-slot > img {
+      width: 100% !important;
+      height: 100% !important;
+      max-width: 100% !important;
+      max-height: 100% !important;
+      display: block;
+      flex-shrink: 0;
+      object-fit: contain;
+    }
+
+    .icon-16 { width: 16px; height: 16px; }
+    .icon-18 { width: 18px; height: 18px; }
+    .icon-20 { width: 20px; height: 20px; }
+    .icon-22 { width: 22px; height: 22px; }
+    .icon-24 { width: 24px; height: 24px; }
+    .icon-32 { width: 32px; height: 32px; }
+    .icon-36 { width: 36px; height: 36px; }
+    .icon-40 { width: 40px; height: 40px; }
+    .icon-56 { width: 56px; height: 56px; }
+
+    /* ==========================================================================
+       2.5. SVG Micro-Animations (Offset Shift, Purun, Yurayura, Slide, Off)
+       ========================================================================== */
+    .icomo-fill,
+    .icomo-stroke {
+      transform-box: fill-box;
+      transform-origin: center;
+      transition: transform 0.34s var(--ease-spring);
+    }
+
+    @keyframes icomoFloat {
+      0%, 100% { transform: translateY(0px); }
+      50% { transform: translateY(-3px); }
+    }
+
+    @keyframes icomoPurun {
+      0% { transform: scale(1, 1); }
+      28% { transform: scale(1.18, 0.86); }
+      52% { transform: scale(0.9, 1.12); }
+      76% { transform: scale(1.06, 0.96); }
+      100% { transform: scale(1, 1); }
+    }
+
+    @keyframes icomoPopBounce {
+      0% { transform: translateY(0) scale(1); }
+      35% { transform: translateY(-6px) scale(1.16); }
+      65% { transform: translateY(1px) scale(0.94); }
+      100% { transform: translateY(0) scale(1); }
+    }
+
+    @keyframes icomoFillShift {
+      0% { transform: translate(0, 0); }
+      40% { transform: translate(2.6px, 2.2px); }
+      72% { transform: translate(-1px, -0.8px); }
+      100% { transform: translate(0, 0); }
+    }
+
+    @keyframes icomoStrokeShift {
+      0% { transform: translate(0, 0); }
+      40% { transform: translate(-1.6px, -1.4px); }
+      72% { transform: translate(0.7px, 0.6px); }
+      100% { transform: translate(0, 0); }
+    }
+
+    @keyframes icomoBreathe {
+      0%, 100% { transform: translateY(0) scale(1); }
+      50% { transform: translateY(-2.5px) scale(1.04); }
+    }
+
+    @keyframes icomoFillDrift {
+      0%, 100% { transform: translate(0, 0); }
+      50% { transform: translate(1.8px, -1.5px); }
+    }
+
+    @keyframes heartBurst {
+      0% { opacity: 0; transform: scale(0.4); }
+      35% { opacity: 1; transform: scale(1.15); }
+      100% { opacity: 0; transform: scale(1.45); }
+    }
+
+    @keyframes sparkleSpinPulse {
+      0% { transform: rotate(0deg) scale(0.92); }
+      50% { transform: rotate(180deg) scale(1.15); }
+      100% { transform: rotate(360deg) scale(0.92); }
+    }
+
+    @keyframes checkDraw {
+      from { stroke-dashoffset: 1; }
+      to { stroke-dashoffset: 0; }
+    }
+
+    @keyframes staggerPop {
+      0% { opacity: 0; transform: scale(0.55) translateY(6px); }
+      65% { opacity: 1; transform: scale(1.14) translateY(-2px); }
+      100% { opacity: 1; transform: scale(1) translateY(0); }
+    }
+
+    @keyframes celebrateBounce {
+      0%, 100% { transform: translateY(0) rotate(0deg) scale(1); }
+      30% { transform: translateY(-8px) rotate(-6deg) scale(1.12); }
+      60% { transform: translateY(-3px) rotate(6deg) scale(1.05); }
+    }
+
+    /* Brand mark idle float & tap bounce */
+    body:not([data-anim="off"]) .brand-mark .icon-slot {
+      animation: icomoFloat 3.4s ease-in-out infinite;
+    }
+    body:not([data-anim="off"]) .brand-mark.is-bouncing .icon-slot {
+      animation: icomoPurun 0.48s var(--ease-spring);
+    }
+
+    /* Nav items pop-bounce & central + spin */
+    body:not([data-anim="off"]) .nav-item.is-popping .icon-slot {
+      animation: icomoPopBounce 0.44s var(--ease-spring);
+    }
+    body:not([data-anim="off"]) .nav-add-btn:hover .icon-slot,
+    body:not([data-anim="off"]) .nav-add-btn:active .icon-slot {
+      transform: rotate(90deg) scale(1.12);
+      transition: transform 0.32s var(--ease-spring);
+    }
+    .nav-add-btn .icon-slot {
+      transition: transform 0.32s var(--ease-spring);
+    }
+
+    /* Card & Category Pill hover/active interactions */
+    body[data-anim="purun"] .dict-card:hover .card-icon-circle .icon-slot,
+    body[data-anim="purun"] .dict-card:active .card-icon-circle .icon-slot,
+    body[data-anim="purun"] .cat-pill:hover .icon-slot {
+      animation: icomoPurun 0.46s var(--ease-spring);
+    }
+    body:not([data-anim="off"]) .dict-card:hover .icomo-fill,
+    body:not([data-anim="off"]) .cat-pill:hover .icomo-fill,
+    body:not([data-anim="off"]) .cat-pill.active .icomo-fill {
+      transform: translate(2.2px, 1.8px);
+    }
+    body:not([data-anim="off"]) .dict-card:hover .icomo-stroke,
+    body:not([data-anim="off"]) .cat-pill:hover .icomo-stroke {
+      transform: translate(-1.4px, -1.2px);
+    }
+
+    /* Mode: yurayura (continuous gentle floating) */
+    body[data-anim="yurayura"] .card-icon-circle .icon-slot,
+    body[data-anim="yurayura"] .flip-icon-circle .icon-slot,
+    body[data-anim="yurayura"] .anim-preview-box .icon-slot {
+      animation: icomoBreathe 3.2s ease-in-out infinite;
+    }
+    body[data-anim="yurayura"] .icomo-fill {
+      animation: icomoFillDrift 3.6s ease-in-out infinite;
+    }
+
+    /* Mode: slide (exaggerated risograph offset shift) */
+    body[data-anim="slide"] .dict-card:hover .icomo-fill,
+    body[data-anim="slide"] .cat-pill:hover .icomo-fill,
+    body[data-anim="slide"] .anim-preview-box:hover .icomo-fill {
+      animation: icomoFillShift 0.52s var(--ease-spring);
+    }
+    body[data-anim="slide"] .dict-card:hover .icomo-stroke,
+    body[data-anim="slide"] .cat-pill:hover .icomo-stroke,
+    body[data-anim="slide"] .anim-preview-box:hover .icomo-stroke {
+      animation: icomoStrokeShift 0.52s var(--ease-spring);
+    }
+
+    /* Favorite Heart Burst */
+    .heart-sparkles {
+      opacity: 0;
+      transform-box: fill-box;
+      transform-origin: center;
+    }
+    body:not([data-anim="off"]) .icon-action-btn.just-faved .icon-slot {
+      animation: icomoPurun 0.45s var(--ease-spring);
+    }
+    body:not([data-anim="off"]) .icon-action-btn.just-faved .heart-sparkles {
+      animation: heartBurst 0.55s var(--ease-spring) forwards;
+    }
+
+    /* AI Sparkle Loading & Checkmark Draw */
+    body:not([data-anim="off"]) .ai-loading-icon svg {
+      animation: sparkleSpinPulse 1.15s linear infinite;
+    }
+    .check-draw-path {
+      stroke-dasharray: 1;
+      stroke-dashoffset: 0;
+    }
+    body:not([data-anim="off"]) .is-drawing .check-draw-path {
+      stroke-dashoffset: 1;
+      animation: checkDraw 0.42s var(--ease-spring) forwards;
+    }
+
+    /* Review Flip & Celebrate */
+    body:not([data-anim="off"]) .flip-icon-circle.is-wiggling .icon-slot {
+      animation: icomoPurun 0.5s var(--ease-spring);
+    }
+    body:not([data-anim="off"]) .review-empty-celebrate {
+      animation: celebrateBounce 1.4s ease-in-out infinite;
+    }
+
+    /* Stats Stagger Pop */
+    body:not([data-anim="off"]) .cat-bar-item .icon-slot {
+      animation: staggerPop 0.45s var(--ease-spring) backwards;
+      animation-delay: calc(var(--stagger-i, 0) * 70ms);
+    }
+
+    /* Settings Animation Mode Selector */
+    .anim-mode-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+    .anim-mode-btn {
+      padding: 10px 12px;
+      border-radius: 14px;
+      border: 1px solid var(--border-strong);
+      background: var(--bg-page);
+      text-align: left;
+      transition: all 0.18s;
+    }
+    .anim-mode-btn.active {
+      background: var(--ink);
+      color: #FFFFFF;
+      border-color: var(--ink);
+    }
+    .anim-mode-title {
+      font-family: var(--font-display);
+      font-size: 0.84rem;
+      font-weight: 700;
+      display: block;
+    }
+    .anim-mode-desc {
+      font-size: 0.72rem;
+      opacity: 0.78;
+      display: block;
+      margin-top: 2px;
+    }
+    .anim-preview-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 12px 14px;
+      border-radius: 14px;
+      background: var(--bg-page);
+      border: 1px solid var(--border-soft);
+    }
+    .anim-preview-icons {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .anim-preview-box {
+      width: 42px;
+      height: 42px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 6px;
+      cursor: pointer;
+    }
+
+    /* Respect Reduced Motion & Off Mode */
+    body[data-anim="off"] *,
+    body[data-anim="off"] *::before,
+    body[data-anim="off"] *::after {
+      animation-duration: 0.001ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: 0.001ms !important;
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .icon-slot, .icomo-fill, .icomo-stroke, .heart-sparkles, .check-draw-path {
+        animation: none !important;
+        transition: none !important;
+      }
+    }
+
+    /* ==========================================================================
+       3. Layout Container & Compact Header
+       ========================================================================== */
+    .app-container {
+      width: 100%;
+      max-width: 820px;
+      margin: 0 auto;
+      padding: 0 18px;
+    }
+
+    @media (min-width: 640px) {
+      .app-container {
+        padding: 0 28px;
+      }
+    }
+
+    .site-header {
+      position: sticky;
+      top: 0;
+      z-index: 30;
+      background: rgba(250, 249, 245, 0.9);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border-bottom: 1px solid rgba(239, 236, 228, 0.85);
+      padding: 14px 0;
+    }
+
+    .header-inner {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 11px;
+      min-width: 0;
+    }
+
+    .brand-mark {
+      width: 36px;
+      height: 36px;
+      flex-shrink: 0;
+      border-radius: 11px;
+      background: var(--bg-surface);
+      border: 1px solid var(--border-soft);
+      box-shadow: 0 3px 10px rgba(43, 45, 52, 0.04);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 5px;
+    }
+
+    .brand-text {
+      display: flex;
+      flex-direction: column;
+      gap: 1px;
+    }
+
+    .brand-title {
+      font-family: var(--font-display);
+      font-size: 1.18rem;
+      font-weight: 700;
+      letter-spacing: 0.03em;
+      line-height: 1.2;
+      color: var(--ink);
+    }
+
+    .brand-subtitle {
+      font-family: var(--font-display);
+      font-size: 0.62rem;
+      font-weight: 700;
+      letter-spacing: 0.16em;
+      color: var(--ink-light);
+      line-height: 1.2;
+    }
+
+    .word-count-pill {
+      font-family: var(--font-display);
+      font-size: 0.8rem;
+      font-weight: 700;
+      color: var(--ink);
+      background: var(--bg-surface);
+      border: 1px solid var(--border-soft);
+      border-radius: var(--radius-pill);
+      padding: 5px 13px;
+      box-shadow: 0 2px 8px rgba(43, 45, 52, 0.03);
+      white-space: nowrap;
+    }
+
+    /* Views */
+    .view-section {
+      display: none;
+      padding-top: 20px;
+      animation: fadeSlideIn 0.26s var(--ease-spring);
+    }
+
+    .view-section.active {
+      display: block;
+    }
+
+    @keyframes fadeSlideIn {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* ==========================================================================
+       4. Home View: Search, Category Pills, Sort & Clean Dictionary Cards
+       ========================================================================== */
+    .search-box {
+      position: relative;
+      width: 100%;
+      margin-bottom: 14px;
+    }
+
+    .search-icon-wrap {
+      position: absolute;
+      left: 16px;
+      top: 50%;
+      transform: translateY(-50%);
+      pointer-events: none;
+    }
+
+    .search-input {
+      width: 100%;
+      height: 48px;
+      padding: 0 44px 0 46px;
+      border-radius: var(--radius-pill);
+      border: 1px solid var(--border-soft);
+      background: var(--bg-surface);
+      box-shadow: var(--shadow-card);
+      font-size: 0.93rem;
+      color: var(--ink);
+      transition: border-color 0.2s, box-shadow 0.2s;
+    }
+
+    .search-input::placeholder {
+      color: var(--ink-light);
+    }
+
+    .search-input:focus {
+      border-color: var(--ink);
+      box-shadow: 0 6px 20px rgba(43, 45, 52, 0.07);
+      outline: none;
+    }
+
+    .search-clear-btn {
+      position: absolute;
+      right: 8px;
+      top: 50%;
+      transform: translateY(-50%);
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      transition: background-color 0.15s;
+    }
+
+    .search-clear-btn.visible {
+      display: flex;
+    }
+
+    .search-clear-btn:hover {
+      background: var(--bg-subtle);
+    }
+
+    /* Category Pills */
+    .category-bar {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      overflow-x: auto;
+      padding: 2px 2px 10px;
+      scrollbar-width: none;
+      -ms-overflow-style: none;
+    }
+
+    .category-bar::-webkit-scrollbar {
+      display: none;
+    }
+
+    .cat-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      min-height: 38px;
+      padding: 6px 14px;
+      border-radius: var(--radius-pill);
+      background: var(--bg-surface);
+      border: 1px solid var(--border-soft);
+      font-family: var(--font-display);
+      font-size: 0.83rem;
+      font-weight: 700;
+      color: var(--ink-muted);
+      white-space: nowrap;
+      flex-shrink: 0;
+      transition: transform 0.2s var(--ease-spring), background-color 0.2s, color 0.2s, border-color 0.2s;
+    }
+
+    .cat-pill:hover {
+      color: var(--ink);
+      border-color: var(--border-strong);
+      transform: translateY(-1px);
+    }
+
+    .cat-pill.active {
+      background: var(--ink);
+      color: #FFFFFF;
+      border-color: var(--ink);
+      box-shadow: 0 4px 12px rgba(43, 45, 52, 0.14);
+    }
+
+    .cat-pill .pill-num {
+      font-size: 0.72rem;
+      padding: 1px 6px;
+      border-radius: var(--radius-pill);
+      background: var(--bg-subtle);
+      color: var(--ink-muted);
+    }
+
+    .cat-pill.active .pill-num {
+      background: rgba(255, 255, 255, 0.2);
+      color: #FFFFFF;
+    }
+
+    /* Sort Bar */
+    .sort-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin: 4px 0 14px;
+      flex-wrap: wrap;
+    }
+
+    .result-meta {
+      font-size: 0.8rem;
+      color: var(--ink-muted);
+      font-family: var(--font-display);
+    }
+
+    .sort-pills {
+      display: inline-flex;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .sort-pill {
+      font-family: var(--font-display);
+      font-size: 0.76rem;
+      font-weight: 700;
+      padding: 5px 11px;
+      border-radius: var(--radius-pill);
+      color: var(--ink-muted);
+      background: transparent;
+      border: 1px solid transparent;
+      transition: all 0.18s;
+    }
+
+    .sort-pill:hover {
+      color: var(--ink);
+      background: var(--bg-subtle);
+    }
+
+    .sort-pill.active {
+      color: var(--ink);
+      background: var(--bg-surface);
+      border-color: var(--border-strong);
+      box-shadow: 0 2px 6px rgba(43, 45, 52, 0.04);
+    }
+
+    /* Dictionary Card Grid */
+    .cards-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 14px;
+    }
+
+    @media (min-width: 640px) {
+      .cards-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 18px;
+      }
+    }
+
+    .dict-card {
+      background: var(--bg-surface);
+      border: 1px solid var(--border-soft);
+      border-radius: var(--radius-card);
+      box-shadow: var(--shadow-card);
+      padding: 18px 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      cursor: pointer;
+      transition: transform 0.24s var(--ease-spring), box-shadow 0.24s var(--ease-spring), border-color 0.2s;
+      min-width: 0;
+    }
+
+    .dict-card:hover {
+      transform: translateY(-3px);
+      box-shadow: var(--shadow-hover);
+      border-color: var(--border-strong);
+    }
+
+    .dict-card:active {
+      transform: scale(0.985);
+    }
+
+    .card-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .card-head-left {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+    }
+
+    .card-icon-circle {
+      width: 44px;
+      height: 44px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      padding: 7px;
+    }
+
+    .tint-pink { background: var(--tint-pink); }
+    .tint-yellow { background: var(--tint-yellow); }
+    .tint-blue { background: var(--tint-blue); }
+
+    .cat-label-pill {
+      font-family: var(--font-display);
+      font-size: 0.72rem;
+      font-weight: 700;
+      color: var(--ink-muted);
+      background: var(--bg-subtle);
+      padding: 3px 10px;
+      border-radius: var(--radius-pill);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .card-head-right {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      flex-shrink: 0;
+    }
+
+    .mastered-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 3px;
+      font-family: var(--font-display);
+      font-size: 0.7rem;
+      font-weight: 700;
+      color: var(--ink);
+      background: var(--tint-yellow);
+      border: 1px solid rgba(43, 45, 52, 0.08);
+      padding: 2px 8px;
+      border-radius: var(--radius-pill);
+    }
+
+    .icon-action-btn {
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      transition: background-color 0.15s, transform 0.2s var(--ease-spring);
+    }
+
+    .icon-action-btn:hover {
+      background: var(--bg-subtle);
+      transform: scale(1.08);
+    }
+
+    .card-body {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .card-word {
+      font-family: var(--font-display);
+      font-size: 1.14rem;
+      font-weight: 700;
+      color: var(--ink);
+      line-height: 1.35;
+    }
+
+    .card-furigana {
+      font-size: 0.76rem;
+      color: var(--ink-light);
+      line-height: 1.3;
+    }
+
+    .card-meaning-preview {
+      font-size: 0.87rem;
+      color: var(--ink-muted);
+      line-height: 1.6;
+      margin-top: 4px;
+      display: -webkit-box;
+      -webkit-line-clamp: 2;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+    }
+
+    .card-foot {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-top: auto;
+      padding-top: 8px;
+      border-top: 1px solid var(--border-soft);
+    }
+
+    .mini-tags {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 5px;
+      min-width: 0;
+    }
+
+    .mini-tag {
+      font-size: 0.7rem;
+      color: var(--ink-muted);
+      background: var(--bg-page);
+      border: 1px solid var(--border-soft);
+      padding: 1px 8px;
+      border-radius: var(--radius-pill);
+      white-space: nowrap;
+    }
+
+    .card-date {
+      font-size: 0.72rem;
+      color: var(--ink-light);
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+
+    /* Empty State */
+    .empty-state {
+      text-align: center;
+      padding: 56px 24px;
+      background: var(--bg-surface);
+      border: 1px dashed var(--border-strong);
+      border-radius: var(--radius-modal);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .empty-state h3 {
+      font-family: var(--font-display);
+      font-size: 1.05rem;
+      color: var(--ink);
+    }
+
+    .empty-state p {
+      font-size: 0.86rem;
+      color: var(--ink-muted);
+      max-width: 320px;
+    }
+
+    /* ==========================================================================
+       5. Flashcard Review View ("めくる")
+       ========================================================================== */
+    .review-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 18px;
+      flex-wrap: wrap;
+    }
+
+    .review-filter-group {
+      display: inline-flex;
+      gap: 6px;
+      background: var(--bg-subtle);
+      padding: 4px;
+      border-radius: var(--radius-pill);
+    }
+
+    .review-filter-btn {
+      font-family: var(--font-display);
+      font-size: 0.8rem;
+      font-weight: 700;
+      padding: 6px 14px;
+      border-radius: var(--radius-pill);
+      color: var(--ink-muted);
+      transition: all 0.2s;
+    }
+
+    .review-filter-btn.active {
+      background: var(--bg-surface);
+      color: var(--ink);
+      box-shadow: 0 2px 8px rgba(43, 45, 52, 0.06);
+    }
+
+    .review-counter {
+      font-family: var(--font-display);
+      font-size: 0.88rem;
+      font-weight: 700;
+      color: var(--ink-muted);
+      background: var(--bg-surface);
+      border: 1px solid var(--border-soft);
+      padding: 5px 14px;
+      border-radius: var(--radius-pill);
+    }
+
+    .flip-stage {
+      max-width: 480px;
+      margin: 0 auto;
+    }
+
+    .flip-scene {
+      width: 100%;
+      perspective: 1200px;
+      cursor: pointer;
+    }
+
+    .flip-card {
+      position: relative;
+      width: 100%;
+      min-height: 360px;
+      transform-style: preserve-3d;
+      transition: transform 0.58s var(--ease-spring);
+    }
+
+    .flip-card.is-flipped {
+      transform: rotateY(180deg);
+    }
+
+    .flip-face {
+      position: absolute;
+      inset: 0;
+      backface-visibility: hidden;
+      -webkit-backface-visibility: hidden;
+      background: var(--bg-surface);
+      border: 1px solid var(--border-soft);
+      border-radius: 26px;
+      box-shadow: 0 14px 36px rgba(43, 45, 52, 0.06);
+      padding: 28px 24px;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .flip-face-back {
+      transform: rotateY(180deg);
+      overflow-y: auto;
+    }
+
+    .flip-front-content {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      gap: 14px;
+    }
+
+    .flip-icon-circle {
+      width: 88px;
+      height: 88px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+
+    .flip-word {
+      font-family: var(--font-display);
+      font-size: 1.65rem;
+      font-weight: 700;
+      color: var(--ink);
+      line-height: 1.3;
+    }
+
+    .flip-furigana {
+      font-size: 0.88rem;
+      color: var(--ink-muted);
+    }
+
+    .flip-hint {
+      font-family: var(--font-display);
+      font-size: 0.78rem;
+      color: var(--ink-light);
+      text-align: center;
+      margin-top: auto;
+      padding-top: 10px;
+    }
+
+    .flip-back-label {
+      font-family: var(--font-display);
+      font-size: 0.74rem;
+      font-weight: 700;
+      color: var(--ink-light);
+      margin-bottom: 4px;
+    }
+
+    .flip-back-meaning {
+      font-size: 1rem;
+      color: var(--ink);
+      line-height: 1.7;
+      margin-bottom: 16px;
+    }
+
+    .flip-back-memo {
+      font-size: 0.88rem;
+      color: var(--ink-muted);
+      background: var(--bg-page);
+      border: 1px solid var(--border-soft);
+      border-radius: 14px;
+      padding: 12px 14px;
+      line-height: 1.65;
+      margin-bottom: 16px;
+    }
+
+    .review-actions {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+      margin-top: 18px;
+    }
+
+    .btn-review-yet {
+      height: 50px;
+      border-radius: var(--radius-pill);
+      background: var(--bg-surface);
+      border: 1.5px solid var(--border-strong);
+      font-family: var(--font-display);
+      font-size: 0.94rem;
+      font-weight: 700;
+      color: var(--ink);
+      transition: all 0.2s;
+    }
+
+    .btn-review-yet:hover {
+      background: var(--bg-subtle);
+    }
+
+    .btn-review-done {
+      height: 50px;
+      border-radius: var(--radius-pill);
+      background: var(--c-yellow);
+      border: 1.5px solid var(--ink);
+      font-family: var(--font-display);
+      font-size: 0.94rem;
+      font-weight: 700;
+      color: var(--ink);
+      box-shadow: 0 4px 14px rgba(43, 45, 52, 0.08);
+      transition: transform 0.2s var(--ease-spring);
+    }
+
+    .btn-review-done:hover {
+      transform: translateY(-2px);
+    }
+
+    /* ==========================================================================
+       6. Stats View ("きろく")
+       ========================================================================== */
+    .stats-summary-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 12px;
+      margin-bottom: 18px;
+    }
+
+    .stat-card {
+      background: var(--bg-surface);
+      border: 1px solid var(--border-soft);
+      border-radius: var(--radius-card);
+      box-shadow: var(--shadow-card);
+      padding: 16px 14px;
+      text-align: center;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .stat-num {
+      font-family: var(--font-display);
+      font-size: 1.55rem;
+      font-weight: 700;
+      color: var(--ink);
+      line-height: 1.2;
+    }
+
+    .stat-label {
+      font-family: var(--font-display);
+      font-size: 0.74rem;
+      color: var(--ink-muted);
+    }
+
+    .panel-card {
+      background: var(--bg-surface);
+      border: 1px solid var(--border-soft);
+      border-radius: var(--radius-card);
+      box-shadow: var(--shadow-card);
+      padding: 20px;
+      margin-bottom: 16px;
+    }
+
+    .panel-title {
+      font-family: var(--font-display);
+      font-size: 0.96rem;
+      font-weight: 700;
+      color: var(--ink);
+      margin-bottom: 12px;
+    }
+
+    .progress-track {
+      width: 100%;
+      height: 12px;
+      background: var(--bg-subtle);
+      border-radius: var(--radius-pill);
+      overflow: hidden;
+      margin-bottom: 8px;
+    }
+
+    .progress-fill {
+      height: 100%;
+      background: var(--c-pink);
+      border-radius: var(--radius-pill);
+      transition: width 0.5s var(--ease-spring);
+    }
+
+    .cat-bar-list {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .cat-bar-item {
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+    }
+
+    .cat-bar-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-family: var(--font-display);
+      font-size: 0.84rem;
+    }
+
+    .cat-bar-name {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      font-weight: 700;
+    }
+
+    .cat-bar-track {
+      width: 100%;
+      height: 8px;
+      background: var(--bg-subtle);
+      border-radius: var(--radius-pill);
+      overflow: hidden;
+    }
+
+    .cat-bar-fill {
+      height: 100%;
+      border-radius: var(--radius-pill);
+      transition: width 0.45s var(--ease-spring);
+    }
+
+    .quick-word-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .quick-word-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 10px 14px;
+      border-radius: 14px;
+      background: var(--bg-page);
+      border: 1px solid var(--border-soft);
+      cursor: pointer;
+      transition: border-color 0.18s;
+      text-align: left;
+      width: 100%;
+    }
+
+    .quick-word-row:hover {
+      border-color: var(--border-strong);
+    }
+
+    /* ==========================================================================
+       7. Settings View ("設定")
+       ========================================================================== */
+    .data-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 12px 0;
+      border-bottom: 1px solid var(--border-soft);
+      flex-wrap: wrap;
+    }
+
+    .data-row:last-child {
+      border-bottom: none;
+      padding-bottom: 0;
+    }
+
+    /* ==========================================================================
+       8. KEPT Floating Dark Pill Bottom Navigation Bar
+       ========================================================================== */
+    .bottom-nav-wrap {
+      position: fixed;
+      left: 0;
+      right: 0;
+      bottom: calc(16px + env(safe-area-inset-bottom, 0px));
+      z-index: 45;
+      display: flex;
+      justify-content: center;
+      padding: 0 16px;
+      pointer-events: none;
+    }
+
+    .bottom-nav {
+      pointer-events: auto;
+      width: 100%;
+      max-width: 396px;
+      height: 66px;
+      background: var(--nav-bg);
+      border-radius: 999px;
+      box-shadow: var(--shadow-nav);
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      align-items: center;
+      padding: 0 8px;
+      position: relative;
+    }
+
+    .nav-item {
+      height: 54px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 3px;
+      color: var(--nav-muted);
+      border-radius: 999px;
+      position: relative;
+      transition: color 0.2s, transform 0.2s var(--ease-spring);
+    }
+
+    .nav-item:active {
+      transform: scale(0.92);
+    }
+
+    .nav-item .nav-label {
+      font-family: var(--font-display);
+      font-size: 0.65rem;
+      font-weight: 700;
+      line-height: 1;
+    }
+
+    .nav-item.active {
+      color: var(--c-yellow);
+    }
+
+    .nav-item.active::after {
+      content: '';
+      position: absolute;
+      bottom: 3px;
+      width: 4px;
+      height: 4px;
+      border-radius: 50%;
+      background: var(--c-yellow);
+    }
+
+    .nav-add-slot {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .nav-add-btn {
+      width: 54px;
+      height: 54px;
+      border-radius: 50%;
+      background: #FFFFFF;
+      color: var(--nav-bg);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 8px 22px rgba(0, 0, 0, 0.28);
+      transform: translateY(-6px);
+      transition: transform 0.22s var(--ease-spring), box-shadow 0.22s;
+    }
+
+    .nav-add-btn:hover {
+      transform: translateY(-8px) scale(1.04);
+      box-shadow: 0 12px 26px rgba(0, 0, 0, 0.32);
+    }
+
+    .nav-add-btn:active {
+      transform: translateY(-4px) scale(0.95);
+    }
+
+    /* ==========================================================================
+       9. Shared Buttons, Forms & Modals
+       ========================================================================== */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      min-height: 42px;
+      padding: 8px 16px;
+      border-radius: var(--radius-pill);
+      font-family: var(--font-display);
+      font-size: 0.86rem;
+      font-weight: 700;
+      transition: transform 0.2s var(--ease-spring), background-color 0.2s, border-color 0.2s;
+      white-space: nowrap;
+    }
+
+    .btn:active { transform: scale(0.96); }
+    .btn:disabled { opacity: 0.45; cursor: not-allowed; pointer-events: none; }
+    .btn-sm { min-height: 34px; padding: 5px 12px; font-size: 0.78rem; }
+
+    .btn-primary {
+      background: var(--ink);
+      color: #FFFFFF;
+    }
+
+    .btn-primary:hover { background: #1D1F24; }
+
+    .btn-secondary {
+      background: var(--bg-surface);
+      color: var(--ink);
+      border: 1px solid var(--border-strong);
+    }
+
+    .btn-secondary:hover { background: var(--bg-subtle); }
+
+    .btn-soft {
+      background: var(--bg-subtle);
+      color: var(--ink);
+    }
+
+    .btn-soft:hover { background: var(--border-soft); }
+
+    .btn-ai {
+      width: 100%;
+      min-height: 46px;
+      background: var(--tint-blue);
+      color: var(--ink);
+      border: 1.5px solid var(--ink);
+      box-shadow: 0 4px 12px rgba(43, 45, 52, 0.06);
+    }
+
+    .btn-ai:hover {
+      background: var(--c-blue);
+    }
+
+    .btn-ai:disabled {
+      opacity: 0.65;
+      cursor: wait;
+    }
+
+    .btn-danger {
+      background: #FFF1F2;
+      color: #B42318;
+      border: 1px solid #FECDD3;
+    }
+
+    /* Modals */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 60;
+      background: rgba(31, 34, 41, 0.38);
+      backdrop-filter: blur(4px);
+      -webkit-backdrop-filter: blur(4px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+
+    .modal-backdrop.open {
+      display: flex;
+    }
+
+    .modal-panel {
+      width: 100%;
+      max-width: 520px;
+      max-height: 90vh;
+      background: var(--bg-surface);
+      border: 1px solid var(--border-soft);
+      border-radius: var(--radius-modal);
+      box-shadow: 0 24px 60px rgba(31, 34, 41, 0.2);
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      animation: modalPop 0.24s var(--ease-spring);
+    }
+
+    @keyframes modalPop {
+      from { opacity: 0; transform: translateY(14px) scale(0.97); }
+      to { opacity: 1; transform: translateY(0) scale(1); }
+    }
+
+    .modal-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 16px 20px;
+      border-bottom: 1px solid var(--border-soft);
+      flex-shrink: 0;
+    }
+
+    .modal-title {
+      font-family: var(--font-display);
+      font-size: 1.08rem;
+      font-weight: 700;
+    }
+
+    .modal-close {
+      width: 36px;
+      height: 36px;
+      border-radius: 50%;
+      background: var(--bg-subtle);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .modal-body {
+      padding: 18px 20px;
+      overflow-y: auto;
+      flex: 1;
+    }
+
+    .modal-footer {
+      padding: 14px 20px;
+      border-top: 1px solid var(--border-soft);
+      background: var(--bg-page);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    /* Form Controls */
+    .form-stack {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .field-group {
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+    }
+
+    .field-label {
+      font-family: var(--font-display);
+      font-size: 0.82rem;
+      font-weight: 700;
+      color: var(--ink);
+    }
+
+    .field-label-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .btn-ai-inline {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      min-height: 30px;
+      padding: 4px 11px;
+      border-radius: var(--radius-pill);
+      background: var(--tint-blue);
+      color: var(--ink);
+      border: 1px solid rgba(43, 45, 52, 0.22);
+      font-family: var(--font-display);
+      font-size: 0.74rem;
+      font-weight: 700;
+      transition: background-color 0.18s, transform 0.18s var(--ease-spring);
+      white-space: nowrap;
+    }
+
+    .btn-ai-inline:hover {
+      background: var(--c-blue);
+      transform: translateY(-1px);
+    }
+
+    .btn-ai-inline:disabled {
+      opacity: 0.65;
+      cursor: wait;
+    }
+
+    .text-input,
+    .textarea-input,
+    .select-input {
+      width: 100%;
+      padding: 10px 13px;
+      border-radius: 13px;
+      border: 1px solid var(--border-strong);
+      background: var(--bg-surface);
+      font-size: 0.92rem;
+      color: var(--ink);
+    }
+
+    .textarea-input {
+      min-height: 82px;
+      resize: vertical;
+      line-height: 1.6;
+    }
+
+    .text-input:focus,
+    .textarea-input:focus,
+    .select-input:focus {
+      border-color: var(--ink);
+      outline: none;
+    }
+
+    .ai-box {
+      background: var(--bg-page);
+      border: 1px solid var(--border-soft);
+      border-radius: 16px;
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .tone-pills {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .tone-pill {
+      font-family: var(--font-display);
+      font-size: 0.78rem;
+      font-weight: 700;
+      padding: 5px 12px;
+      border-radius: var(--radius-pill);
+      background: var(--bg-surface);
+      border: 1px solid var(--border-strong);
+      color: var(--ink-muted);
+    }
+
+    .tone-pill.active {
+      background: var(--ink);
+      color: #FFFFFF;
+      border-color: var(--ink);
+    }
+
+    /* Related Word Clickable Chips */
+    .related-chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 7px;
+      margin-top: 6px;
+    }
+
+    .related-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      font-family: var(--font-display);
+      font-size: 0.8rem;
+      font-weight: 700;
+      color: var(--ink);
+      background: var(--tint-blue);
+      border: 1px solid rgba(43, 45, 52, 0.12);
+      padding: 5px 12px;
+      border-radius: var(--radius-pill);
+      transition: transform 0.18s var(--ease-spring), background-color 0.18s;
+    }
+
+    .related-chip:hover {
+      background: var(--c-blue);
+      transform: translateY(-1px);
+    }
+
+    .related-chip.in-zukan {
+      background: var(--tint-yellow);
+      border-color: rgba(43, 45, 52, 0.18);
+    }
+
+    .related-chip.in-zukan:hover {
+      background: var(--c-yellow);
+    }
+
+    .related-chip-badge {
+      font-size: 0.66rem;
+      padding: 1px 6px;
+      border-radius: var(--radius-pill);
+      background: rgba(43, 45, 52, 0.1);
+      color: var(--ink);
+    }
+
+    .related-hint {
+      font-size: 0.74rem;
+      color: var(--ink-muted);
+      margin-top: 6px;
+    }
+
+    /* Detail Modal Sections */
+    .detail-hero {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      margin-bottom: 16px;
+    }
+
+    .detail-section {
+      padding: 12px 0;
+      border-top: 1px solid var(--border-soft);
+    }
+
+    .detail-label {
+      font-family: var(--font-display);
+      font-size: 0.74rem;
+      font-weight: 700;
+      color: var(--ink-light);
+      margin-bottom: 4px;
+    }
+
+    .detail-text {
+      font-size: 0.94rem;
+      color: var(--ink);
+      line-height: 1.72;
+      white-space: pre-wrap;
+    }
+
+    .spinner {
+      width: 16px;
+      height: 16px;
+      border: 2px solid rgba(43, 45, 52, 0.2);
+      border-top-color: var(--ink);
+      border-radius: 50%;
+      animation: spin 0.7s linear infinite;
+      display: inline-block;
+    }
+
+    @keyframes spin {
+      to { transform: rotate(360deg); }
+    }
+
+    .sr-file { display: none; }
+
+    /* Toast */
+    .toast-container {
+      position: fixed;
+      top: 74px;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 90;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 6px;
+      pointer-events: none;
+    }
+
+    .toast {
+      background: var(--nav-bg);
+      color: #FFFFFF;
+      font-family: var(--font-display);
+      font-size: 0.82rem;
+      font-weight: 700;
+      padding: 9px 18px;
+      border-radius: var(--radius-pill);
+      box-shadow: 0 8px 22px rgba(31, 34, 41, 0.22);
+      white-space: nowrap;
+      animation: toastIn 0.24s var(--ease-spring);
+    }
+
+    @keyframes toastIn {
+      from { opacity: 0; transform: translateY(-8px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Compact Clean Header -->
+  <header class="site-header">
+    <div class="app-container header-inner">
+      <div class="brand">
+        <div class="brand-mark">
+          <span class="icon-slot icon-24" id="brandIconSlot"></span>
+        </div>
+        <div class="brand-text">
+          <h1 class="brand-title">ポケット図鑑</h1>
+          <span class="brand-subtitle">POCKET ZUKAN</span>
+        </div>
+      </div>
+      <span class="word-count-pill tabular-nums" id="headerWordCount">0 語</span>
+    </div>
+  </header>
+
+  <main class="app-container">
+    <!-- ======================================================================
+         VIEW 1: 図鑑 (Home)
+         ====================================================================== -->
+    <section id="viewHome" class="view-section active" aria-label="図鑑一覧">
+      <div class="search-box">
+        <span class="icon-slot icon-20 search-icon-wrap" id="searchIconSlot"></span>
+        <input type="text" id="searchInput" class="search-input" placeholder="ことば・よみがな・意味・関連ワードでさがす">
+        <button type="button" id="searchClearBtn" class="search-clear-btn" aria-label="検索をクリア">
+          <span class="icon-slot icon-18" id="clearIconSlot"></span>
+        </button>
+      </div>
+
+      <div class="category-bar" id="categoryBar" role="tablist" aria-label="カテゴリ"></div>
+
+      <div class="sort-bar">
+        <span class="result-meta tabular-nums" id="resultCountLabel">0 件</span>
+        <div class="sort-pills" role="group" aria-label="並び替え">
+          <button type="button" class="sort-pill active" data-sort="newest">新しい順</button>
+          <button type="button" class="sort-pill" data-sort="kana">あいうえお順</button>
+          <button type="button" class="sort-pill" data-sort="unmastered">まだ覚えてない</button>
+        </div>
+      </div>
+
+      <div class="cards-grid" id="cardsGrid"></div>
+
+      <div class="empty-state" id="emptyState" hidden>
+        <span class="icon-slot icon-40" id="emptyIconSlot"></span>
+        <h3>ことばが見つかりませんでした</h3>
+        <p>検索条件をかえるか、下の「＋」ボタンからあたらしい言葉を登録してみてください。</p>
+        <button type="button" class="btn btn-secondary btn-sm" id="btnResetFilters">すべて表示する</button>
+      </div>
+    </section>
+
+    <!-- ======================================================================
+         VIEW 2: めくる (Flashcard Review)
+         ====================================================================== -->
+    <section id="viewReview" class="view-section" aria-label="めくる復習モード">
+      <div class="review-header">
+        <div class="review-filter-group" role="group" aria-label="復習対象">
+          <button type="button" class="review-filter-btn active" data-review-filter="all">すべて</button>
+          <button type="button" class="review-filter-btn" data-review-filter="unmastered">まだのもの</button>
+          <button type="button" class="review-filter-btn" data-review-filter="fav">お気に入り</button>
+        </div>
+        <span class="review-counter tabular-nums" id="reviewCounter">0 / 0</span>
+      </div>
+
+      <div id="reviewCardWrap" class="flip-stage">
+        <div class="flip-scene" id="reviewFlipScene" title="タップして意味を見る">
+          <div class="flip-card" id="reviewFlipCard">
+            <!-- Front -->
+            <div class="flip-face flip-face-front">
+              <div class="flip-front-content">
+                <div class="flip-icon-circle" id="reviewIconCircle">
+                  <span class="icon-slot icon-56" id="reviewIconSlot"></span>
+                </div>
+                <span class="cat-label-pill" id="reviewCatPill">ことば</span>
+                <div class="flip-word" id="reviewWord">ことば</div>
+                <div class="flip-furigana" id="reviewFurigana">ふりがな</div>
+              </div>
+              <div class="flip-hint">タップして意味を見る</div>
+            </div>
+
+            <!-- Back -->
+            <div class="flip-face flip-face-back">
+              <div class="flip-back-label">意味</div>
+              <div class="flip-back-meaning" id="reviewMeaning"></div>
+              <div id="reviewMemoWrap">
+                <div class="flip-back-label">メモ・例文</div>
+                <div class="flip-back-memo" id="reviewMemo"></div>
+              </div>
+              <div id="reviewRelatedWrap">
+                <div class="flip-back-label">関連ワード</div>
+                <div class="mini-tags" id="reviewRelated"></div>
+              </div>
+              <div class="flip-hint">タップでおもてに戻す</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="review-actions">
+          <button type="button" class="btn-review-yet" id="btnReviewYet">まだ</button>
+          <button type="button" class="btn-review-done" id="btnReviewDone">おぼえた</button>
+        </div>
+      </div>
+
+      <div class="empty-state" id="reviewEmpty" hidden>
+        <span class="icon-slot icon-40" id="reviewEmptyIcon"></span>
+        <h3>対象のカードがありません</h3>
+        <p>すべておぼえたか、まだカードが登録されていません。</p>
+      </div>
+    </section>
+
+    <!-- ======================================================================
+         VIEW 3: きろく (Minimalist Stats & Mastery)
+         ====================================================================== -->
+    <section id="viewStats" class="view-section" aria-label="きろく">
+      <div class="stats-summary-grid">
+        <div class="stat-card">
+          <span class="stat-num tabular-nums" id="statTotal">0</span>
+          <span class="stat-label">総登録数</span>
+        </div>
+        <div class="stat-card">
+          <span class="stat-num tabular-nums" id="statMastered">0</span>
+          <span class="stat-label">おぼえた数</span>
+        </div>
+        <div class="stat-card">
+          <span class="stat-num tabular-nums" id="statFav">0</span>
+          <span class="stat-label">お気に入り</span>
+        </div>
+      </div>
+
+      <div class="panel-card">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
+          <span class="panel-title" style="margin:0;">おぼえた進捗</span>
+          <span class="tabular-nums" id="statPercent" style="font-family:var(--font-display);font-weight:700;font-size:0.9rem;">0%</span>
+        </div>
+        <div class="progress-track">
+          <div class="progress-fill" id="statProgressFill" style="width:0%;"></div>
+        </div>
+        <p style="font-size:0.78rem;color:var(--ink-muted);" id="statProgressSub">少しずつ自分の図鑑をふやしていきましょう。</p>
+      </div>
+
+      <div class="panel-card">
+        <h3 class="panel-title">カテゴリ別の内訳</h3>
+        <div class="cat-bar-list" id="statCatBars"></div>
+      </div>
+
+      <div class="panel-card">
+        <h3 class="panel-title">お気に入り・最近おぼえた言葉</h3>
+        <div class="quick-word-list" id="statQuickList"></div>
+      </div>
+    </section>
+
+    <!-- ======================================================================
+         VIEW 4: 設定 (Settings & iCOMO Customization)
+         ====================================================================== -->
+    <section id="viewSettings" class="view-section" aria-label="設定">
+      <!-- Icon Animation Mode -->
+      <div class="panel-card">
+        <h3 class="panel-title">アイコンの動き</h3>
+        <p style="font-size:0.82rem;color:var(--ink-muted);margin-bottom:12px;">ずらし面SVGアイコンのアニメーションを選べます。下のプレビューをタップして動きを試せます。</p>
+        <div class="anim-mode-grid" id="animModeGrid">
+          <button type="button" class="anim-mode-btn" data-anim-mode="purun">
+            <span class="anim-mode-title">ぷるん（おすすめ）</span>
+            <span class="anim-mode-desc">操作時に弾んで版ズレ</span>
+          </button>
+          <button type="button" class="anim-mode-btn" data-anim-mode="yurayura">
+            <span class="anim-mode-title">ゆらゆら</span>
+            <span class="anim-mode-desc">常時ふんわり浮遊</span>
+          </button>
+          <button type="button" class="anim-mode-btn" data-anim-mode="slide">
+            <span class="anim-mode-title">ずらしスライド</span>
+            <span class="anim-mode-desc">色面と線画のズレ強調</span>
+          </button>
+          <button type="button" class="anim-mode-btn" data-anim-mode="off">
+            <span class="anim-mode-title">控えめ（オフ）</span>
+            <span class="anim-mode-desc">動きを最小限に</span>
+          </button>
+        </div>
+        <div class="anim-preview-row">
+          <span style="font-size:0.78rem;color:var(--ink-muted);font-family:var(--font-display);font-weight:700;">動きプレビュー</span>
+          <div class="anim-preview-icons" id="animPreviewIcons"></div>
+        </div>
+      </div>
+
+      <!-- AI Settings -->
+      <div class="panel-card">
+        <h3 class="panel-title">AI設定（任意）</h3>
+        <p style="font-size:0.82rem;color:var(--ink-muted);margin-bottom:10px;">この環境ではそのままAI検索が使えます。GitHub Pagesなど外部に公開して使う場合のみ、ご自身のGemini APIキーを入力してください。</p>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;">
+          <input type="password" id="apiKeyInput" class="text-input" style="flex:1;min-width:180px;" placeholder="AIza...（空欄のままでも動作します）">
+          <button type="button" class="btn btn-primary btn-sm" id="btnSaveApiKey">保存</button>
+        </div>
+      </div>
+
+      <!-- Data Management -->
+      <div class="panel-card">
+        <h3 class="panel-title">データ管理</h3>
+        <div class="data-row">
+          <div>
+            <div style="font-family:var(--font-display);font-weight:700;font-size:0.88rem;">JSONバックアップ</div>
+            <div style="font-size:0.78rem;color:var(--ink-muted);">登録データの書き出し・読み込みができます</div>
+          </div>
+          <div style="display:flex;gap:6px;">
+            <button type="button" class="btn btn-secondary btn-sm" id="btnExportJson">書き出す</button>
+            <button type="button" class="btn btn-secondary btn-sm" id="btnImportJson">読み込む</button>
+            <input type="file" id="importJsonFile" class="sr-file" accept=".json,application/json">
+          </div>
+        </div>
+        <div class="data-row">
+          <div>
+            <div style="font-family:var(--font-display);font-weight:700;font-size:0.88rem;">サンプルデータをまとめて削除</div>
+            <div style="font-size:0.78rem;color:var(--ink-muted);" id="sampleDeleteDesc">初期サンプルだけを削除します（自分で登録した言葉は残ります）</div>
+          </div>
+          <button type="button" class="btn btn-danger btn-sm" id="btnDeleteSamples">削除する</button>
+        </div>
+        <div class="data-row">
+          <div>
+            <div style="font-family:var(--font-display);font-weight:700;font-size:0.88rem;">サンプルデータに戻す</div>
+            <div style="font-size:0.78rem;color:var(--ink-muted);">初期の6語にリセットします</div>
+          </div>
+          <button type="button" class="btn btn-danger btn-sm" id="btnResetSamples">戻す</button>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- ========================================================================
+       KEPT Floating Dark Pill Bottom Navigation Bar
+       ======================================================================== -->
+  <nav class="bottom-nav-wrap" aria-label="メインナビゲーション">
+    <div class="bottom-nav">
+      <button type="button" class="nav-item active" data-nav="home" aria-label="図鑑">
+        <span class="icon-slot icon-22" id="navIconHome"></span>
+        <span class="nav-label">図鑑</span>
+      </button>
+      <button type="button" class="nav-item" data-nav="review" aria-label="めくる">
+        <span class="icon-slot icon-22" id="navIconReview"></span>
+        <span class="nav-label">めくる</span>
+      </button>
+      <div class="nav-add-slot">
+        <button type="button" class="nav-add-btn" id="navAddBtn" aria-label="言葉を追加">
+          <span class="icon-slot icon-24" id="navIconAdd"></span>
+        </button>
+      </div>
+      <button type="button" class="nav-item" data-nav="stats" aria-label="きろく">
+        <span class="icon-slot icon-22" id="navIconStats"></span>
+        <span class="nav-label">きろく</span>
+      </button>
+      <button type="button" class="nav-item" data-nav="settings" aria-label="設定">
+        <span class="icon-slot icon-22" id="navIconSettings"></span>
+        <span class="nav-label">設定</span>
+      </button>
+    </div>
+  </nav>
+
+  <!-- ========================================================================
+       Modal 1: Word Detail Modal
+       ======================================================================== -->
+  <div class="modal-backdrop" id="detailModal" role="dialog" aria-modal="true" aria-label="ことばの詳細">
+    <div class="modal-panel">
+      <div class="modal-header">
+        <span class="cat-label-pill" id="detailCatPill">ことば</span>
+        <button type="button" class="modal-close" data-close-modal="detailModal" aria-label="閉じる">
+          <span class="icon-slot icon-18" data-ui-close></span>
+        </button>
+      </div>
+      <div class="modal-body">
+        <div class="detail-hero">
+          <div class="card-icon-circle" id="detailIconCircle" style="width:52px;height:52px;padding:8px;">
+            <span class="icon-slot icon-36" id="detailIconSlot"></span>
+          </div>
+          <div>
+            <h2 class="card-word" id="detailWord" style="font-size:1.35rem;"></h2>
+            <div class="card-furigana" id="detailFurigana" style="font-size:0.84rem;"></div>
+          </div>
+        </div>
+
+        <div class="detail-section">
+          <div class="detail-label">意味</div>
+          <div class="detail-text" id="detailMeaning"></div>
+        </div>
+
+        <div class="detail-section" id="detailMemoSec">
+          <div class="detail-label">メモ・例文</div>
+          <div class="detail-text" id="detailMemo" style="background:var(--bg-page);padding:11px 13px;border-radius:12px;border:1px solid var(--border-soft);"></div>
+        </div>
+
+        <div class="detail-section" id="detailRelatedSec">
+          <div class="field-label-row" style="margin-bottom:4px;">
+            <div class="detail-label" style="margin:0;">関連ワード</div>
+            <button type="button" class="btn-ai-inline" id="btnDetailAiRelated">
+              <span class="icon-slot icon-16" id="detailAiRelatedIcon"></span>
+              <span id="detailAiRelatedLabel">AIで判定</span>
+            </button>
+          </div>
+          <div class="related-chips" id="detailRelatedChips"></div>
+          <div class="related-hint">図鑑にある言葉はタップで移動、未登録の言葉はAI検索で追加できます</div>
+        </div>
+
+        <div class="detail-section" style="display:flex;justify-content:space-between;align-items:center;">
+          <span class="detail-label" style="margin:0;">登録日</span>
+          <span class="card-date tabular-nums" id="detailDate"></span>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <div style="display:flex;gap:6px;">
+          <button type="button" class="btn btn-soft btn-sm" id="btnDetailMastered">おぼえた</button>
+          <button type="button" class="btn btn-soft btn-sm" id="btnDetailFav">お気に入り</button>
+        </div>
+        <div style="display:flex;gap:6px;">
+          <button type="button" class="btn btn-secondary btn-sm" id="btnDetailEdit">編集</button>
+          <button type="button" class="btn btn-danger btn-sm" id="btnDetailDelete">削除</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ========================================================================
+       Modal 2: Add / Edit Word + Gemini AI Lookup Modal
+       ======================================================================== -->
+  <div class="modal-backdrop" id="formModal" role="dialog" aria-modal="true" aria-labelledby="formModalTitle">
+    <div class="modal-panel">
+      <div class="modal-header">
+        <h2 class="modal-title" id="formModalTitle">あたらしい言葉を登録</h2>
+        <button type="button" class="modal-close" data-close-modal="formModal" aria-label="閉じる">
+          <span class="icon-slot icon-18" data-ui-close></span>
+        </button>
+      </div>
+      <div class="modal-body">
+        <form id="wordForm" class="form-stack">
+          <input type="hidden" id="formId">
+
+          <!-- Word + AI Lookup Box -->
+          <div class="ai-box">
+            <div class="field-group">
+              <label class="field-label" for="formWord">ことば</label>
+              <input type="text" id="formWord" class="text-input" placeholder="例：ペトリコール、木漏れ日" required>
+            </div>
+            <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;">
+              <span style="font-size:0.74rem;color:var(--ink-muted);font-family:var(--font-display);font-weight:700;">AIの説明トーン</span>
+              <div class="tone-pills" id="tonePills">
+                <button type="button" class="tone-pill active" data-tone="gentle">やさしく</button>
+                <button type="button" class="tone-pill" data-tone="standard">標準</button>
+                <button type="button" class="tone-pill" data-tone="english">英語も</button>
+              </div>
+            </div>
+            <button type="button" class="btn btn-ai" id="btnAiLookup">
+              <span class="icon-slot icon-18" id="aiBtnIcon"></span>
+              <span id="aiBtnLabel">AIで意味を調べる</span>
+            </button>
+          </div>
+
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;">
+            <div class="field-group">
+              <label class="field-label" for="formFurigana">よみがな</label>
+              <input type="text" id="formFurigana" class="text-input" placeholder="例：ぺとりこーる">
+            </div>
+            <div class="field-group">
+              <label class="field-label" for="formCategory">カテゴリ</label>
+              <select id="formCategory" class="select-input"></select>
+            </div>
+          </div>
+
+          <div class="field-group">
+            <label class="field-label" for="formMeaning">意味</label>
+            <textarea id="formMeaning" class="textarea-input" placeholder="言葉の意味やポイント"></textarea>
+          </div>
+
+          <div class="field-group">
+            <label class="field-label" for="formMemo">メモ・例文（任意）</label>
+            <textarea id="formMemo" class="textarea-input" style="min-height:66px;" placeholder="語源や使いたい場面など"></textarea>
+          </div>
+
+          <div class="field-group">
+            <div class="field-label-row">
+              <label class="field-label" for="formRelated">関連ワード（カンマ区切り）</label>
+              <button type="button" class="btn-ai-inline" id="btnAiRelated">
+                <span class="icon-slot icon-16" id="aiRelatedBtnIcon"></span>
+                <span id="aiRelatedBtnLabel">AIで判定</span>
+              </button>
+            </div>
+            <input type="text" id="formRelated" class="text-input" placeholder="例：ゲオスミン, 雨, 香り">
+          </div>
+        </form>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-secondary" data-close-modal="formModal">キャンセル</button>
+        <button type="submit" form="wordForm" class="btn btn-primary" id="btnSaveWord">保存する</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ========================================================================
+       Modal 3: Custom Confirmation Modal (No native alert/confirm)
+       ======================================================================== -->
+  <div class="modal-backdrop" id="confirmModal" role="dialog" aria-modal="true" aria-label="確認">
+    <div class="modal-panel" style="max-width:380px;">
+      <div class="modal-header">
+        <h2 class="modal-title" id="confirmTitle">確認</h2>
+      </div>
+      <div class="modal-body">
+        <p id="confirmMessage" style="font-size:0.9rem;color:var(--ink);"></p>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-secondary btn-sm" id="btnConfirmCancel">キャンセル</button>
+        <button type="button" class="btn btn-danger btn-sm" id="btnConfirmOk">実行する</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast-container" id="toastContainer" aria-live="polite"></div>
+
+  <script>
+    (function () {
+      'use strict';
+
+      /* ======================================================================
+         1. Constants, Categories & Sample Data (Zero Emojis)
+         ====================================================================== */
+      const STORAGE_KEY = 'pocket_zukan_clean_v2';
+      const API_KEY_STORAGE = 'pocket_zukan_gemini_key';
+
+      const CATEGORIES = [
+        { id: 'ことば',     label: 'ことば',     color: 'pink',   icon: 'bubble', accentColor: '#E8557A' },
+        { id: '生きもの',   label: '生きもの',   color: 'yellow', icon: 'bird',   accentColor: '#FED77C' },
+        { id: '科学・自然', label: '科学・自然', color: 'blue',   icon: 'leaf',   accentColor: '#5CC3A0' },
+        { id: '歴史・文化', label: '歴史・文化', color: 'blue',   icon: 'book',   accentColor: '#6B9CFF' },
+        { id: '政治・経済', label: '政治・経済', color: 'blue',   icon: 'growth', accentColor: '#A37CFE' },
+        { id: '暮らし',     label: '暮らし',     color: 'yellow', icon: 'cup',    accentColor: '#FF9D5C' },
+        { id: 'その他',     label: 'その他',     color: 'blue',   icon: 'other',  accentColor: '#808C93' }
+      ];
+
+      function createSampleWords() {
+        return [
+          {
+            id: 'sample_1',
+            word: 'ペトリコール',
+            furigana: 'ぺとりこーる',
+            category: '科学・自然',
+            meaning: '乾いた地面に雨が降り始めたときに立ちのぼる、どこか懐かしい土の香り。植物が分泌した油分が雨粒によって空気中へ運ばれることで生まれる。',
+            memo: 'ギリシャ語の「石（petra）」と「神の血（ichor）」が語源。夏の夕立の降り始めに強く感じられる。',
+            relatedWords: ['ゲオスミン', '夕立', '木漏れ日'],
+            favorite: true,
+            mastered: false,
+            createdAt: '2025-05-01'
+          },
+          {
+            id: 'sample_2',
+            word: '木漏れ日',
+            furigana: 'こもれび',
+            category: 'ことば',
+            meaning: '木々の葉のすき間から地面へと差し込む、やわらかい太陽の光。日本語特有の繊細な表現として海外でもそのまま「Komorebi」と紹介されることが多い。',
+            memo: '風に揺れる葉に合わせて光の模様が変わる様子まで含めて表す言葉。',
+            relatedWords: ['ペトリコール', '陽だまり', '情景'],
+            favorite: true,
+            mastered: true,
+            createdAt: '2025-05-02'
+          },
+          {
+            id: 'sample_3',
+            word: 'シマエナガ',
+            furigana: 'しまえなが',
+            category: '生きもの',
+            meaning: '北海道に生息するエナガの亜種。冬になると羽毛に空気をたっぷり含んで真っ白でまん丸な姿になることから「雪の妖精」と呼ばれる。',
+            memo: '体長は約14cmほどだが、その半分ほどは長い尾羽。体重はわずか8g前後しかない。',
+            relatedWords: ['エナガ', '冬鳥', '北海道'],
+            favorite: false,
+            mastered: false,
+            createdAt: '2025-05-03'
+          },
+          {
+            id: 'sample_4',
+            word: '金継ぎ',
+            furigana: 'きんつぎ',
+            category: '歴史・文化',
+            meaning: '割れたり欠けたりした陶磁器を漆で接着し、継ぎ目を金粉などで装飾して修復する日本の伝統技法。',
+            memo: '傷を隠すのではなく景色として味わう美意識が込められている。英語圏でも「Kintsugi」として知られている。',
+            relatedWords: ['漆', 'わびさび', '陶磁器'],
+            favorite: false,
+            mastered: true,
+            createdAt: '2025-05-04'
+          },
+          {
+            id: 'sample_5',
+            word: 'ヒュッゲ',
+            furigana: 'ひゅっげ',
+            category: '暮らし',
+            meaning: 'デンマーク語で「ほっとくつろげる心地よい時間や空間」を表す言葉。キャンドルを灯したり、温かい飲み物を囲んだりする何気ない幸福感を指す。',
+            memo: '特別な贅沢ではなく、日常の小さな安らぎを大切にする暮らし方。',
+            relatedWords: ['フィーカ', '北欧', 'くつろぎ'],
+            favorite: false,
+            mastered: false,
+            createdAt: '2025-05-05'
+          },
+          {
+            id: 'sample_6',
+            word: 'インフレーション',
+            furigana: 'いんふれーしょん',
+            category: '政治・経済',
+            meaning: 'モノやサービスの価格が継続的に上昇し、相対的にお金の価値が下がる経済現象。略して「インフレ」と呼ばれる。',
+            memo: '適度なインフレは景気拡大のサインとされるが、賃金上昇が追いつかないと家計の負担が増える。',
+            relatedWords: ['デフレーション', '物価', '金利'],
+            favorite: false,
+            mastered: false,
+            createdAt: '2025-05-06'
+          }
+        ];
+      }
+
+      /* ======================================================================
+         2. Offset-Fill ("ずらし面") & iCOMO SVG Icon Library
+         ====================================================================== */
+      function getOffsetSvg(name, color = 'pink', size = 24) {
+        const fillMap = {
+          pink: 'var(--c-pink)',
+          yellow: 'var(--c-yellow)',
+          blue: 'var(--c-blue)'
+        };
+        const fill = fillMap[color] || fillMap.pink;
+        const stroke = 'var(--ink)';
+
+        switch (name) {
+          case 'logo':
+            return `<svg width="${size}" height="${size}" viewBox="0 0 48 48" fill="none" aria-hidden="true">
+              <g class="icomo-fill">
+                <rect x="13" y="10" width="28" height="32" rx="6" fill="var(--c-yellow)"/>
+                <circle cx="34" cy="18" r="5" fill="var(--c-pink)"/>
+              </g>
+              <g class="icomo-stroke">
+                <rect x="9" y="7" width="28" height="32" rx="6" stroke="${stroke}" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round"/>
+                <path d="M16 7V39" stroke="${stroke}" stroke-width="3.4" stroke-linecap="round"/>
+                <path d="M22 17H31M22 24H29" stroke="${stroke}" stroke-width="3.4" stroke-linecap="round"/>
+              </g>
+            </svg>`;
+          case 'search':
+            return `<svg width="${size}" height="${size}" viewBox="0 0 48 48" fill="none" aria-hidden="true">
+              <g class="icomo-fill">
+                <circle cx="24" cy="24" r="12" fill="var(--c-pink)"/>
+              </g>
+              <g class="icomo-stroke">
+                <circle cx="21" cy="21" r="12" stroke="${stroke}" stroke-width="3.8" stroke-linecap="round"/>
+                <path d="M30 30L40 40" stroke="${stroke}" stroke-width="4" stroke-linecap="round"/>
+              </g>
+            </svg>`;
+          case 'close':
+            return `<svg width="${size}" height="${size}" viewBox="0 0 48 48" fill="none" aria-hidden="true">
+              <g class="icomo-stroke">
+                <path d="M13 13L35 35M35 13L13 35" stroke="${stroke}" stroke-width="4" stroke-linecap="round"/>
+              </g>
+            </svg>`;
+          case 'all':
+            return `<svg width="${size}" height="${size}" viewBox="0 0 48 48" fill="none" aria-hidden="true">
+              <g class="icomo-fill">
+                <rect x="11" y="11" width="12" height="12" rx="3" fill="var(--c-pink)"/>
+                <rect x="28" y="28" width="12" height="12" rx="3" fill="var(--c-yellow)"/>
+              </g>
+              <g class="icomo-stroke">
+                <rect x="8" y="8" width="12" height="12" rx="3" stroke="currentColor" stroke-width="3.6"/>
+                <rect x="25" y="8" width="12" height="12" rx="3" stroke="currentColor" stroke-width="3.6"/>
+                <rect x="8" y="25" width="12" height="12" rx="3" stroke="currentColor" stroke-width="3.6"/>
+                <rect x="25" y="25" width="12" height="12" rx="3" stroke="currentColor" stroke-width="3.6"/>
+              </g>
+            </svg>`;
+          case 'bubble':
+            return `<svg width="${size}" height="${size}" viewBox="0 0 48 48" fill="none" aria-hidden="true">
+              <g class="icomo-fill">
+                <path d="M13 11L41 11A4 4 0 0 1 45 15L45 31A4 4 0 0 1 41 35L28.66 35A4 4 0 0 0 25.83 36.17L21.12 40.88A1.24 1.24 0 0 1 19 40.01L19 39A4 4 0 0 0 15 35L13 35A4 4 0 0 1 9 31L9 15A4 4 0 0 1 13 11Z" fill="#E8557A"/>
+              </g>
+              <g class="icomo-stroke">
+                <path d="M10 8L38 8A4 4 0 0 1 42 12L42 28A4 4 0 0 1 38 32L25.66 32A4 4 0 0 0 22.83 33.17L18.12 37.88A1.24 1.24 0 0 1 16 37.01L16 36A4 4 0 0 0 12 32L10 32A4 4 0 0 1 6 28L6 12A4 4 0 0 1 10 8Z" fill="none" stroke="#222222" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+                <path d="M16 16L32 16M16 24L26 24" fill="none" stroke="#222222" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+              </g>
+            </svg>`;
+          case 'bird':
+            return `<svg width="${size}" height="${size}" viewBox="0 0 48 48" fill="none" aria-hidden="true">
+              <g class="icomo-fill">
+                <path d="M13 21L17 21A2 2 0 0 0 19 19A10 10 0 0 1 37 13L41.49 16.37A3.8 3.8 0 0 1 41.9 22.1L39 25A14 14 0 0 1 25 39L21 39A12 12 0 0 1 9 27L9 25A4 4 0 0 1 13 21Z" fill="#FED77C"/>
+              </g>
+              <g class="icomo-stroke">
+                <path d="M20 36L20 42.8A1.2 1.2 0 0 1 18.8 44L17.2 44A1.2 1.2 0 0 1 16 42.8L16 36ZM25.2 34L26.8 34A1.2 1.2 0 0 1 28 35.2L28 42.8A1.2 1.2 0 0 1 26.8 44L25.2 44A1.2 1.2 0 0 1 24 42.8L24 35.2A1.2 1.2 0 0 1 25.2 34Z" fill="#222222"/>
+                <path d="M10 18L14 18A2 2 0 0 0 16 16A10 10 0 0 1 34 10L38.49 13.37A3.8 3.8 0 0 1 38.9 19.1L36 22A14 14 0 0 1 22 36L18 36A12 12 0 0 1 6 24L6 22A4 4 0 0 1 10 18Z" fill="none" stroke="#222222" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+                <path d="M16 24L28 24A6 6 0 0 1 16 24Z" fill="#222222"/>
+                <path d="M28 14A2 2 0 0 1 28 18A2 2 0 0 1 28 14Z" fill="#222222"/>
+              </g>
+            </svg>`;
+          case 'leaf':
+            return `<svg width="${size}" height="${size}" viewBox="0 0 48 48" fill="none" aria-hidden="true">
+              <g class="icomo-fill">
+                <path d="M27 9A14 14 0 0 1 27 37A14 14 0 0 1 27 9Z" fill="#5CC3A0"/>
+              </g>
+              <g class="icomo-stroke">
+                <path d="M24 6A14 14 0 0 1 24 34A14 14 0 0 1 24 6Z" fill="none" stroke="#303030" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+                <path d="M24 42L24 26.83A2 2 0 0 1 24.59 25.41L30 20M24 30L18 24M14 42L34 42" fill="none" stroke="#303030" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+              </g>
+            </svg>`;
+          case 'book':
+            return `<svg width="${size}" height="${size}" viewBox="0 0 48 48" fill="none" aria-hidden="true">
+              <g class="icomo-fill">
+                <path d="M25.21 12.11L19.84 9.42A4 4 0 0 0 18.06 9L13 9A4 4 0 0 0 9 13L9 29A4 4 0 0 0 13 33L18.06 33A4 4 0 0 1 19.84 33.42L25.21 36.11A4 4 0 0 0 28.79 36.11L34.16 33.42A4 4 0 0 1 35.94 33L41 33A4 4 0 0 0 45 29L45 13A4 4 0 0 0 41 9L35.94 9A4 4 0 0 0 34.16 9.42L28.79 12.11A4 4 0 0 1 25.21 12.11Z" fill="#6B9CFF"/>
+              </g>
+              <g class="icomo-stroke">
+                <path d="M6 38L15.67 38A1.4 1.4 0 0 1 16.3 38.15L23.37 41.69A1.4 1.4 0 0 0 24.63 41.69L31.7 38.15A1.4 1.4 0 0 1 32.33 38L42 38" fill="none" stroke="#222222" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+                <path d="M24 10L24 33.6" fill="none" stroke="#222222" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+                <path d="M22.21 9.11L16.84 6.42A4 4 0 0 0 15.06 6L10 6A4 4 0 0 0 6 10L6 26A4 4 0 0 0 10 30L15.06 30A4 4 0 0 1 16.84 30.42L22.21 33.11A4 4 0 0 0 25.79 33.11L31.16 30.42A4 4 0 0 1 32.94 30L38 30A4 4 0 0 0 42 26L42 10A4 4 0 0 0 38 6L32.94 6A4 4 0 0 0 31.16 6.42L25.79 9.11A4 4 0 0 1 22.21 9.11Z" fill="none" stroke="#222222" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+              </g>
+            </svg>`;
+          case 'growth':
+            return `<svg width="${size}" height="${size}" viewBox="0 0 48 48" fill="none" aria-hidden="true">
+              <g class="icomo-fill">
+                <path d="M27 12A15 15 0 0 1 27 42A15 15 0 0 1 27 12Z" fill="#A37CFE"/>
+              </g>
+              <g class="icomo-stroke">
+                <path d="M5.2 34L10.8 34A1.2 1.2 0 0 1 12 35.2L12 42.8A1.2 1.2 0 0 1 10.8 44L5.2 44A1.2 1.2 0 0 1 4 42.8L4 35.2A1.2 1.2 0 0 1 5.2 34ZM21.2 26L26.8 26A1.2 1.2 0 0 1 28 27.2L28 42.8A1.2 1.2 0 0 1 26.8 44L21.2 44A1.2 1.2 0 0 1 20 42.8L20 27.2A1.2 1.2 0 0 1 21.2 26ZM37.2 16L42.8 16A1.2 1.2 0 0 1 44 17.2L44 42.8A1.2 1.2 0 0 1 42.8 44L37.2 44A1.2 1.2 0 0 1 36 42.8L36 17.2A1.2 1.2 0 0 1 37.2 16Z" fill="#222222"/>
+                <path d="M8 26L28 6M16 6L28 6L28 18" fill="none" stroke="#222222" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+              </g>
+            </svg>`;
+          case 'cup':
+            return `<svg width="${size}" height="${size}" viewBox="0 0 48 48" fill="none" aria-hidden="true">
+              <g class="icomo-fill">
+                <path d="M13 21L29 21A4 4 0 0 1 33 25L33 41A4 4 0 0 1 29 45L13 45A4 4 0 0 1 9 41L9 25A4 4 0 0 1 13 21Z" fill="#FF9D5C"/>
+              </g>
+              <g class="icomo-stroke">
+                <path d="M30 22L34 22A6 6 0 0 1 34 34L30 34" fill="none" stroke="#222222" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+                <path d="M10 18L26 18A4 4 0 0 1 30 22L30 38A4 4 0 0 1 26 42L10 42A4 4 0 0 1 6 38L6 22A4 4 0 0 1 10 18Z" fill="none" stroke="#222222" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+                <path d="M14 6L14 10M22 6L22 10" fill="none" stroke="#222222" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+              </g>
+            </svg>`;
+          case 'other':
+            return `<svg width="${size}" height="${size}" viewBox="0 0 48 48" fill="none" aria-hidden="true">
+              <g class="icomo-fill">
+                <path d="M27 12A15 15 0 0 1 27 42A15 15 0 0 1 27 12Z" fill="#808C93"/>
+              </g>
+              <g class="icomo-stroke">
+                <path d="M40 20A4 4 0 0 1 40 28A4 4 0 0 1 40 20Z" fill="#222222"/>
+                <path d="M24 20A4 4 0 0 1 24 28A4 4 0 0 1 24 20Z" fill="#222222"/>
+                <path d="M8 20A4 4 0 0 1 8 28A4 4 0 0 1 8 20Z" fill="#222222"/>
+              </g>
+            </svg>`;
+          case 'heart':
+            return `<svg width="${size}" height="${size}" viewBox="0 0 48 48" fill="none" aria-hidden="true">
+              <g class="icomo-stroke">
+                <path d="M21.17 37.17L10 26A9.9 9.9 0 0 1 24 12A9.9 9.9 0 0 1 38 26L26.83 37.17A4 4 0 0 1 21.17 37.17Z" fill="none" stroke="var(--ink-light)" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+              </g>
+            </svg>`;
+          case 'heartFilled':
+            return `<svg width="${size}" height="${size}" viewBox="0 0 48 48" fill="none" aria-hidden="true">
+              <g class="heart-sparkles">
+                <circle cx="9" cy="11" r="2.2" fill="#FE86C6"/>
+                <circle cx="39" cy="11" r="2.2" fill="var(--c-yellow)"/>
+                <circle cx="24" cy="4" r="2" fill="var(--c-blue)"/>
+                <circle cx="42" cy="27" r="1.8" fill="#FE86C6"/>
+                <circle cx="6" cy="27" r="1.8" fill="var(--c-yellow)"/>
+              </g>
+              <g class="icomo-fill">
+                <path d="M24.17 40.17L13 29A9.9 9.9 0 0 1 27 15A9.9 9.9 0 0 1 41 29L29.83 40.17A4 4 0 0 1 24.17 40.17Z" fill="#FE86C6"/>
+              </g>
+              <g class="icomo-stroke">
+                <path d="M21.17 37.17L10 26A9.9 9.9 0 0 1 24 12A9.9 9.9 0 0 1 38 26L26.83 37.17A4 4 0 0 1 21.17 37.17Z" fill="none" stroke="#222222" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+              </g>
+            </svg>`;
+          case 'check':
+            return `<svg width="${size}" height="${size}" viewBox="0 0 48 48" fill="none" aria-hidden="true">
+              <g class="icomo-fill">
+                <circle cx="26" cy="26" r="14" fill="${fill}"/>
+              </g>
+              <g class="icomo-stroke">
+                <path class="check-draw-path" pathLength="1" d="M13 24.5L21 32.5L36 16" stroke="${stroke}" stroke-width="4.2" stroke-linecap="round" stroke-linejoin="round"/>
+              </g>
+            </svg>`;
+          case 'sparkle':
+            return `<svg width="${size}" height="${size}" viewBox="0 0 48 48" fill="none" aria-hidden="true">
+              <g class="icomo-fill">
+                <path d="M27 10L30.5 21.5L42 25L30.5 28.5L27 40L23.5 28.5L12 25L23.5 21.5L27 10Z" fill="${fill}"/>
+              </g>
+              <g class="icomo-stroke">
+                <path d="M24 7L27.5 18.5L39 22L27.5 25.5L24 37L20.5 25.5L9 22L20.5 18.5L24 7Z" stroke="${stroke}" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"/>
+                <circle cx="38" cy="11" r="2.2" fill="${stroke}"/>
+              </g>
+            </svg>`;
+          case 'navHome':
+            return `<svg width="${size}" height="${size}" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+              <path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H19a1 1 0 0 1 1 1v15.5a1.5 1.5 0 0 1-1.5 1.5H6.5A2.5 2.5 0 0 1 4 18.5v-13Z" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/>
+              <path d="M8 3v18M12 8h4M12 12h3" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+            </svg>`;
+          case 'navReview':
+            return `<svg width="${size}" height="${size}" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+              <rect x="4" y="6" width="13" height="14" rx="2.5" stroke="currentColor" stroke-width="2"/>
+              <path d="M8 4h9.5A2.5 2.5 0 0 1 20 6.5V16" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+              <path d="M8 11.5h5M8 15h3.5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+            </svg>`;
+          case 'navAdd':
+            return `<svg width="${size}" height="${size}" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+              <path d="M12 5v14M5 12h14" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/>
+            </svg>`;
+          case 'navStats':
+            return `<svg width="${size}" height="${size}" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+              <path d="M5 19v-5M12 19V9M19 19V5" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/>
+              <path d="M3 19h18" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+            </svg>`;
+          case 'navSettings':
+            return `<svg width="${size}" height="${size}" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+              <circle cx="12" cy="12" r="3" stroke="currentColor" stroke-width="2"/>
+              <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09a1.65 1.65 0 0 0-1-1.51 1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09a1.65 1.65 0 0 0 1.51-1 1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.6.85 1 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1Z" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>`;
+          default:
+            return `<svg width="${size}" height="${size}" viewBox="0 0 48 48" fill="none" aria-hidden="true">
+              <circle cx="26" cy="26" r="14" fill="${fill}"/>
+              <circle cx="23" cy="23" r="14" stroke="${stroke}" stroke-width="3.6"/>
+            </svg>`;
+        }
+      }
+
+      function getCategoryMeta(catId) {
+        return CATEGORIES.find(c => c.id === catId) || CATEGORIES[CATEGORIES.length - 1];
+      }
+
+      function getCategoryBgStyle(cat) {
+        const accent = (cat && cat.accentColor) ? cat.accentColor : '#808C93';
+        return `background: color-mix(in srgb, ${accent} 18%, #FFFFFF);`;
+      }
+
+      /* ======================================================================
+         3. App State & Persistence
+         ====================================================================== */
+      function loadState() {
+        try {
+          const raw = localStorage.getItem(STORAGE_KEY);
+          if (raw) {
+            const parsed = JSON.parse(raw);
+            if (Array.isArray(parsed.words)) {
+              return {
+                words: parsed.words,
+                animMode: parsed.animMode || 'purun'
+              };
+            }
+          }
+        } catch {
+          // Ignore corrupted storage and fall back to sample data
+        }
+        return {
+          words: createSampleWords(),
+          animMode: 'purun'
+        };
+      }
+
+      let state = loadState();
+      let activeCategory = 'all';
+      let activeSort = 'newest';
+      let searchQuery = '';
+      let reviewFilter = 'all';
+      let reviewIndex = 0;
+      let currentDetailId = null;
+      let selectedTone = 'gentle';
+      let confirmFn = null;
+
+      function saveState() {
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+        } catch {
+          // Storage quota exceeded or unavailable
+        }
+      }
+
+      function applyAnimMode() {
+        document.body.dataset.anim = state.animMode || 'purun';
+      }
+
+      /* ======================================================================
+         4. Utilities, Modals & Navigation
+         ====================================================================== */
+      function escapeHtml(str) {
+        return String(str || '')
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;')
+          .replace(/'/g, '&#39;');
+      }
+
+      function showToast(message) {
+        const container = document.getElementById('toastContainer');
+        const el = document.createElement('div');
+        el.className = 'toast';
+        el.textContent = message;
+        container.appendChild(el);
+        setTimeout(() => {
+          el.style.opacity = '0';
+          el.style.transform = 'translateY(-6px)';
+          el.style.transition = 'opacity 0.2s, transform 0.2s';
+          setTimeout(() => el.remove(), 220);
+        }, 2300);
+      }
+
+      function openModal(id) {
+        const el = document.getElementById(id);
+        if (el) el.classList.add('open');
+      }
+
+      function closeModal(id) {
+        const el = document.getElementById(id);
+        if (el) el.classList.remove('open');
+      }
+
+      function openConfirm(title, message, onConfirm) {
+        document.getElementById('confirmTitle').textContent = title;
+        document.getElementById('confirmMessage').textContent = message;
+        confirmFn = onConfirm;
+        openModal('confirmModal');
+      }
+
+      function switchView(viewName) {
+        const viewMap = {
+          home: 'viewHome',
+          review: 'viewReview',
+          stats: 'viewStats',
+          settings: 'viewSettings'
+        };
+        Object.entries(viewMap).forEach(([key, domId]) => {
+          const sec = document.getElementById(domId);
+          if (sec) sec.classList.toggle('active', key === viewName);
+        });
+        document.querySelectorAll('[data-nav]').forEach(btn => {
+          const isMatch = btn.dataset.nav === viewName;
+          btn.classList.toggle('active', isMatch);
+          if (isMatch) {
+            btn.classList.remove('is-popping');
+            void btn.offsetWidth;
+            btn.classList.add('is-popping');
+          }
+        });
+        if (viewName === 'review') renderReview();
+        if (viewName === 'stats') renderStats();
+        if (viewName === 'settings') renderSettings();
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      }
+
+      /* ======================================================================
+         5. Rendering Views & Modals
+         ====================================================================== */
+      function renderStaticIcons() {
+        document.getElementById('brandIconSlot').innerHTML = getOffsetSvg('logo', 'yellow', 24);
+        document.getElementById('searchIconSlot').innerHTML = getOffsetSvg('search', 'pink', 20);
+        document.getElementById('clearIconSlot').innerHTML = getOffsetSvg('close', 'pink', 18);
+        document.getElementById('emptyIconSlot').innerHTML = getOffsetSvg('search', 'blue', 40);
+        document.getElementById('reviewEmptyIcon').innerHTML = getOffsetSvg('check', 'yellow', 40);
+
+        document.getElementById('navIconHome').innerHTML = getOffsetSvg('navHome', 'yellow', 22);
+        document.getElementById('navIconReview').innerHTML = getOffsetSvg('navReview', 'yellow', 22);
+        document.getElementById('navIconAdd').innerHTML = getOffsetSvg('navAdd', 'yellow', 24);
+        document.getElementById('navIconStats').innerHTML = getOffsetSvg('navStats', 'yellow', 22);
+        document.getElementById('navIconSettings').innerHTML = getOffsetSvg('navSettings', 'yellow', 22);
+
+        document.getElementById('aiBtnIcon').innerHTML = getOffsetSvg('sparkle', 'yellow', 18);
+        document.getElementById('aiRelatedBtnIcon').innerHTML = getOffsetSvg('sparkle', 'yellow', 16);
+        document.getElementById('detailAiRelatedIcon').innerHTML = getOffsetSvg('sparkle', 'yellow', 16);
+
+        document.querySelectorAll('[data-ui-close]').forEach(slot => {
+          slot.innerHTML = getOffsetSvg('close', 'pink', 18);
+        });
+
+        // Populate Category Select
+        const sel = document.getElementById('formCategory');
+        sel.innerHTML = CATEGORIES.map(c => `<option value="${escapeHtml(c.id)}">${escapeHtml(c.label)}</option>`).join('');
+      }
+
+      function renderAll() {
+        applyAnimMode();
+        renderStaticIcons();
+        document.getElementById('headerWordCount').textContent = `${state.words.length} 語`;
+        renderHome();
+        renderReview();
+        renderStats();
+        renderSettings();
+      }
+
+      function renderHome() {
+        // Category Bar
+        const catBar = document.getElementById('categoryBar');
+        const allBtn = `
+          <button type="button" class="cat-pill ${activeCategory === 'all' ? 'active' : ''}" data-cat="all" role="tab" aria-selected="${activeCategory === 'all'}">
+            <span class="icon-slot icon-16">${getOffsetSvg('all', 'pink', 16)}</span>
+            <span>すべて</span>
+            <span class="pill-num tabular-nums">${state.words.length}</span>
+          </button>`;
+        const catBtns = CATEGORIES.map(cat => {
+          const count = state.words.filter(w => w.category === cat.id).length;
+          const isActive = activeCategory === cat.id;
+          return `
+            <button type="button" class="cat-pill ${isActive ? 'active' : ''}" data-cat="${escapeHtml(cat.id)}" role="tab" aria-selected="${isActive}">
+              <span class="icon-slot icon-18">${getOffsetSvg(cat.icon, cat.color, 18)}</span>
+              <span>${escapeHtml(cat.label)}</span>
+              <span class="pill-num tabular-nums">${count}</span>
+            </button>`;
+        }).join('');
+        catBar.innerHTML = allBtn + catBtns;
+
+        // Filter & Sort
+        const q = searchQuery.trim().toLowerCase();
+        let list = state.words.filter(w => {
+          if (activeCategory !== 'all' && w.category !== activeCategory) return false;
+          if (!q) return true;
+          const haystack = [
+            w.word,
+            w.furigana,
+            w.meaning,
+            w.memo,
+            w.category,
+            ...(Array.isArray(w.relatedWords) ? w.relatedWords : [])
+          ].join(' ').toLowerCase();
+          return haystack.includes(q);
+        });
+
+        if (activeSort === 'kana') {
+          list.sort((a, b) => (a.furigana || a.word).localeCompare(b.furigana || b.word, 'ja'));
+        } else if (activeSort === 'unmastered') {
+          list.sort((a, b) => Number(a.mastered) - Number(b.mastered));
+        }
+
+        document.getElementById('resultCountLabel').textContent = `${list.length} 件`;
+
+        const grid = document.getElementById('cardsGrid');
+        const empty = document.getElementById('emptyState');
+
+        if (!list.length) {
+          grid.innerHTML = '';
+          empty.hidden = false;
+          return;
+        }
+        empty.hidden = true;
+
+        grid.innerHTML = list.map(w => {
+          const cat = getCategoryMeta(w.category);
+          const related = Array.isArray(w.relatedWords) ? w.relatedWords.slice(0, 3) : [];
+          return `
+            <article class="dict-card" data-word-id="${escapeHtml(w.id)}">
+              <div class="card-head">
+                <div class="card-head-left">
+                  <div class="card-icon-circle" style="${getCategoryBgStyle(cat)}">
+                    <span class="icon-slot icon-24">${getOffsetSvg(cat.icon, cat.color, 24)}</span>
+                  </div>
+                  <span class="cat-label-pill">${escapeHtml(cat.label)}</span>
+                </div>
+                <div class="card-head-right">
+                  ${w.mastered ? `<span class="mastered-badge">おぼえた</span>` : ''}
+                  <button type="button" class="icon-action-btn" data-fav-id="${escapeHtml(w.id)}" aria-label="${w.favorite ? 'お気に入り解除' : 'お気に入り登録'}">
+                    <span class="icon-slot icon-20">${getOffsetSvg(w.favorite ? 'heartFilled' : 'heart', 'pink', 20)}</span>
+                  </button>
+                </div>
+              </div>
+              <div class="card-body">
+                <h2 class="card-word">${escapeHtml(w.word)}</h2>
+                ${w.furigana ? `<div class="card-furigana">${escapeHtml(w.furigana)}</div>` : ''}
+                <p class="card-meaning-preview">${escapeHtml(w.meaning || '意味はまだ登録されていません。')}</p>
+              </div>
+              <div class="card-foot">
+                <div class="mini-tags">
+                  ${related.map(r => `<span class="mini-tag">${escapeHtml(r)}</span>`).join('')}
+                </div>
+                <span class="card-date tabular-nums">${escapeHtml(w.createdAt || '')}</span>
+              </div>
+            </article>`;
+        }).join('');
+      }
+
+      function getReviewPool() {
+        if (reviewFilter === 'unmastered') return state.words.filter(w => !w.mastered);
+        if (reviewFilter === 'fav') return state.words.filter(w => w.favorite);
+        return state.words;
+      }
+
+      function renderReview() {
+        const pool = getReviewPool();
+        const cardWrap = document.getElementById('reviewCardWrap');
+        const empty = document.getElementById('reviewEmpty');
+        const counter = document.getElementById('reviewCounter');
+
+        if (!pool.length) {
+          cardWrap.hidden = true;
+          empty.hidden = false;
+          counter.textContent = '0 / 0';
+          document.getElementById('reviewEmptyIcon').classList.add('review-empty-celebrate');
+          return;
+        }
+
+        cardWrap.hidden = false;
+        empty.hidden = true;
+        if (reviewIndex >= pool.length) reviewIndex = 0;
+
+        const w = pool[reviewIndex];
+        const cat = getCategoryMeta(w.category);
+        counter.textContent = `${reviewIndex + 1} / ${pool.length}`;
+
+        document.getElementById('reviewFlipCard').classList.remove('is-flipped');
+        const iconCircle = document.getElementById('reviewIconCircle');
+        iconCircle.setAttribute('style', getCategoryBgStyle(cat));
+        document.getElementById('reviewIconSlot').innerHTML = getOffsetSvg(cat.icon, cat.color, 56);
+        document.getElementById('reviewCatPill').textContent = cat.label;
+        document.getElementById('reviewWord').textContent = w.word;
+        document.getElementById('reviewFurigana').textContent = w.furigana || '';
+        document.getElementById('reviewMeaning').textContent = w.meaning || '（意味は未登録です）';
+
+        const memoWrap = document.getElementById('reviewMemoWrap');
+        if (w.memo) {
+          memoWrap.hidden = false;
+          document.getElementById('reviewMemo').textContent = w.memo;
+        } else {
+          memoWrap.hidden = true;
+        }
+
+        const relWrap = document.getElementById('reviewRelatedWrap');
+        const rel = Array.isArray(w.relatedWords) ? w.relatedWords : [];
+        if (rel.length) {
+          relWrap.hidden = false;
+          document.getElementById('reviewRelated').innerHTML = rel.map(r => `<span class="mini-tag">${escapeHtml(r)}</span>`).join('');
+        } else {
+          relWrap.hidden = true;
+        }
+      }
+
+      function renderStats() {
+        const total = state.words.length;
+        const mastered = state.words.filter(w => w.mastered).length;
+        const fav = state.words.filter(w => w.favorite).length;
+        const pct = total ? Math.round((mastered / total) * 100) : 0;
+
+        document.getElementById('statTotal').textContent = total;
+        document.getElementById('statMastered').textContent = mastered;
+        document.getElementById('statFav').textContent = fav;
+        document.getElementById('statPercent').textContent = `${pct}%`;
+        document.getElementById('statProgressFill').style.width = `${pct}%`;
+        document.getElementById('statProgressSub').textContent = total === 0
+          ? 'まだ言葉が登録されていません。'
+          : (pct === 100
+            ? 'すべての言葉をおぼえました！素晴らしいペースです。'
+            : `あと ${total - mastered} 語をおぼえるとコンプリートです。`);
+
+        // Category Breakdown
+        const bars = document.getElementById('statCatBars');
+        bars.innerHTML = CATEGORIES.map((cat, idx) => {
+          const count = state.words.filter(w => w.category === cat.id).length;
+          const width = total ? Math.round((count / total) * 100) : 0;
+          return `
+            <div class="cat-bar-item" style="--stagger-i:${idx};">
+              <div class="cat-bar-top">
+                <span class="cat-bar-name">
+                  <span class="icon-slot icon-18">${getOffsetSvg(cat.icon, cat.color, 18)}</span>
+                  <span>${escapeHtml(cat.label)}</span>
+                </span>
+                <span class="tabular-nums" style="color:var(--ink-muted);">${count} 語</span>
+              </div>
+              <div class="cat-bar-track">
+                <div class="cat-bar-fill" style="width:${width}%;background:${cat.accentColor};"></div>
+              </div>
+            </div>`;
+        }).join('');
+
+        // Quick List
+        const quickList = document.getElementById('statQuickList');
+        const picks = state.words.filter(w => w.favorite || w.mastered).slice(0, 6);
+        if (!picks.length) {
+          quickList.innerHTML = `<p style="font-size:0.82rem;color:var(--ink-muted);">お気に入りやおぼえた言葉がここに表示されます。</p>`;
+          return;
+        }
+        quickList.innerHTML = picks.map(w => {
+          const cat = getCategoryMeta(w.category);
+          return `
+            <button type="button" class="quick-word-row" data-quick-id="${escapeHtml(w.id)}">
+              <div style="display:flex;align-items:center;gap:10px;min-width:0;">
+                <span class="icon-slot icon-20">${getOffsetSvg(cat.icon, cat.color, 20)}</span>
+                <div style="min-width:0;">
+                  <div style="font-family:var(--font-display);font-weight:700;font-size:0.9rem;">${escapeHtml(w.word)}</div>
+                  <div style="font-size:0.74rem;color:var(--ink-muted);">${escapeHtml(cat.label)}</div>
+                </div>
+              </div>
+              <span class="cat-label-pill">${w.mastered ? 'おぼえた' : 'お気に入り'}</span>
+            </button>`;
+        }).join('');
+      }
+
+      function renderSettings() {
+        document.querySelectorAll('[data-anim-mode]').forEach(btn => {
+          btn.classList.toggle('active', btn.dataset.animMode === (state.animMode || 'purun'));
+        });
+
+        const previewWrap = document.getElementById('animPreviewIcons');
+        previewWrap.innerHTML = CATEGORIES.slice(0, 4).map(cat => `
+          <div class="anim-preview-box" style="${getCategoryBgStyle(cat)}" title="${escapeHtml(cat.label)}の動きを確認">
+            <span class="icon-slot icon-24">${getOffsetSvg(cat.icon, cat.color, 24)}</span>
+          </div>`).join('');
+
+        const savedKey = localStorage.getItem(API_KEY_STORAGE) || '';
+        document.getElementById('apiKeyInput').value = savedKey;
+
+        const sampleCount = state.words.filter(w => String(w.id || '').startsWith('sample_')).length;
+        const deleteSamplesBtn = document.getElementById('btnDeleteSamples');
+        const sampleDeleteDesc = document.getElementById('sampleDeleteDesc');
+        if (deleteSamplesBtn && sampleDeleteDesc) {
+          deleteSamplesBtn.disabled = sampleCount === 0;
+          sampleDeleteDesc.textContent = sampleCount > 0
+            ? `初期サンプル（残り ${sampleCount} 語）だけを削除します。自分で登録した言葉は残ります`
+            : '現在サンプルデータは残っていません';
+        }
+      }
+
+      function openDetail(id) {
+        const w = state.words.find(x => x.id === id);
+        if (!w) return;
+        currentDetailId = w.id;
+        const cat = getCategoryMeta(w.category);
+
+        document.getElementById('detailCatPill').textContent = cat.label;
+        document.getElementById('detailIconCircle').setAttribute('style', `width:52px;height:52px;padding:8px;${getCategoryBgStyle(cat)}`);
+        document.getElementById('detailIconSlot').innerHTML = getOffsetSvg(cat.icon, cat.color, 36);
+        document.getElementById('detailWord').textContent = w.word;
+        document.getElementById('detailFurigana').textContent = w.furigana || '';
+        document.getElementById('detailMeaning').textContent = w.meaning || '（意味はまだ登録されていません）';
+
+        const memoSec = document.getElementById('detailMemoSec');
+        if (w.memo) {
+          memoSec.hidden = false;
+          document.getElementById('detailMemo').textContent = w.memo;
+        } else {
+          memoSec.hidden = true;
+        }
+
+        const relChips = document.getElementById('detailRelatedChips');
+        const rel = Array.isArray(w.relatedWords) ? w.relatedWords : [];
+        if (rel.length) {
+          relChips.innerHTML = rel.map(wordStr => {
+            const match = state.words.find(x => x.id !== w.id && x.word.toLowerCase() === String(wordStr).trim().toLowerCase());
+            if (match) {
+              return `<button type="button" class="related-chip in-zukan" data-jump-id="${escapeHtml(match.id)}">
+                <span>${escapeHtml(wordStr)}</span>
+                <span class="related-chip-badge">図鑑</span>
+              </button>`;
+            }
+            return `<button type="button" class="related-chip" data-lookup-word="${escapeHtml(wordStr)}">
+              <span>${escapeHtml(wordStr)}</span>
+              <span class="related-chip-badge">AI検索</span>
+            </button>`;
+          }).join('');
+        } else {
+          relChips.innerHTML = `<span style="font-size:0.8rem;color:var(--ink-light);">まだ登録されていません。「AIで判定」で追加できます。</span>`;
+        }
+
+        document.getElementById('detailDate').textContent = w.createdAt || '';
+        document.getElementById('btnDetailMastered').textContent = w.mastered ? 'おぼえた済' : 'おぼえた';
+        document.getElementById('btnDetailFav').textContent = w.favorite ? 'お気に入り済' : 'お気に入り';
+        openModal('detailModal');
+      }
+
+      function openWordForm(id = null, prefillWord = '', autoAi = false) {
+        const w = id ? state.words.find(x => x.id === id) : null;
+        document.getElementById('formModalTitle').textContent = w ? 'ことばを編集' : 'あたらしい言葉を登録';
+        document.getElementById('btnSaveWord').textContent = w ? '更新する' : '保存する';
+        document.getElementById('formId').value = w ? w.id : '';
+        document.getElementById('formWord').value = w ? w.word : (prefillWord || '');
+        document.getElementById('formFurigana').value = w ? (w.furigana || '') : '';
+        document.getElementById('formCategory').value = (w && CATEGORIES.some(c => c.id === w.category)) ? w.category : CATEGORIES[0].id;
+        document.getElementById('formMeaning').value = w ? (w.meaning || '') : '';
+        document.getElementById('formMemo').value = w ? (w.memo || '') : '';
+        document.getElementById('formRelated').value = (w && Array.isArray(w.relatedWords)) ? w.relatedWords.join(', ') : '';
+
+        openModal('formModal');
+        if (autoAi && prefillWord) {
+          setTimeout(() => runAiLookup(), 120);
+        } else {
+          setTimeout(() => document.getElementById('formWord').focus(), 80);
+        }
+      }
+
+      /* ======================================================================
+         6. Gemini AI Meaning & Related Words Lookup
+         ====================================================================== */
+      function getExistingWordListForPrompt(excludeWord = '') {
+        const ex = String(excludeWord || '').trim().toLowerCase();
+        return state.words
+          .map(w => w.word)
+          .filter(word => word && word.toLowerCase() !== ex)
+          .slice(0, 60);
+      }
+
+      function normalizeRelatedWords(list, excludeWord = '') {
+        if (!Array.isArray(list)) return [];
+        const ex = String(excludeWord || '').trim().toLowerCase();
+        const seen = new Set();
+        const result = [];
+        for (const item of list) {
+          const s = String(item || '').trim();
+          const key = s.toLowerCase();
+          if (!s || key === ex || seen.has(key)) continue;
+          seen.add(key);
+          result.push(s);
+          if (result.length >= 5) break;
+        }
+        return result;
+      }
+
+      async function callGeminiJson(prompt, responseSchema) {
+        const userKey = (localStorage.getItem(API_KEY_STORAGE) || '').trim();
+        const apiKey = userKey || '';
+        const endpoint = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash-preview-09-2025:generateContent?key=${encodeURIComponent(apiKey)}`;
+
+        const payload = {
+          contents: [{ parts: [{ text: prompt }] }],
+          generationConfig: {
+            responseMimeType: 'application/json',
+            responseSchema
+          }
+        };
+
+        let lastErr;
+        for (let attempt = 0; attempt < 3; attempt++) {
+          try {
+            const res = await fetch(endpoint, {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify(payload)
+            });
+            if (!res.ok) throw new Error(`HTTP ${res.status}`);
+            const json = await res.json();
+            const rawText = json?.candidates?.[0]?.content?.parts?.[0]?.text || '';
+            const cleaned = rawText.replace(/^```json\s*/i, '').replace(/```$/i, '').trim();
+            return JSON.parse(cleaned);
+          } catch (err) {
+            lastErr = err;
+            await new Promise(r => setTimeout(r, 600 * Math.pow(2, attempt)));
+          }
+        }
+        throw lastErr || new Error('Gemini API request failed');
+      }
+
+      async function runAiLookup() {
+        const word = document.getElementById('formWord').value.trim();
+        if (!word) {
+          showToast('先にことばを入力してください');
+          document.getElementById('formWord').focus();
+          return;
+        }
+
+        const btn = document.getElementById('btnAiLookup');
+        const label = document.getElementById('aiBtnLabel');
+        const iconSlot = document.getElementById('aiBtnIcon');
+        btn.disabled = true;
+        iconSlot.classList.add('ai-loading-icon');
+        iconSlot.innerHTML = getOffsetSvg('sparkle', 'yellow', 18);
+        label.textContent = 'AIが調べています...';
+
+        const toneInstructionMap = {
+          gentle: '専門用語を避けて、小学生〜大人まで親しみやすくやわらかな日本語で解説してください。',
+          standard: '辞典のように簡潔で正確、知的な日本語で解説してください。',
+          english: '日本語のわかりやすい意味に加えて、memo欄に英語表現と短い英語例文も添えてください。'
+        };
+        const toneInstruction = toneInstructionMap[selectedTone] || toneInstructionMap.gentle;
+
+        const existingWords = getExistingWordListForPrompt(word);
+        const existingHint = existingWords.length
+          ? `\nまた、relatedWords（3〜5個）には、次の図鑑登録済みワードの中で本当に関連が深いものがあれば同じ表記で優先的に含めてください: ${existingWords.join('、')}`
+          : '\nまた、relatedWordsには関連する言葉を3〜5個挙げてください。';
+
+        const userPrompt = `次の言葉について、ポケット図鑑のカード用に情報をまとめてください。絵文字は一切使わないでください。
+言葉: 「${word}」
+トーン: ${toneInstruction}
+カテゴリは必ず次の7つの中から最も近いものを1つ選んでください: ことば, 生きもの, 科学・自然, 歴史・文化, 政治・経済, 暮らし, その他${existingHint}`;
+
+        const schema = {
+          type: 'OBJECT',
+          properties: {
+            furigana: { type: 'STRING' },
+            category: { type: 'STRING' },
+            meaning: { type: 'STRING' },
+            memo: { type: 'STRING' },
+            relatedWords: { type: 'ARRAY', items: { type: 'STRING' } }
+          },
+          required: ['furigana', 'category', 'meaning', 'memo', 'relatedWords']
+        };
+
+        try {
+          const data = await callGeminiJson(userPrompt, schema);
+
+          if (data.furigana) document.getElementById('formFurigana').value = data.furigana;
+          if (data.category && CATEGORIES.some(c => c.id === data.category)) {
+            document.getElementById('formCategory').value = data.category;
+          }
+          if (data.meaning) document.getElementById('formMeaning').value = data.meaning;
+          if (data.memo) document.getElementById('formMemo').value = data.memo;
+          const cleanRelated = normalizeRelatedWords(data.relatedWords, word);
+          if (cleanRelated.length) {
+            document.getElementById('formRelated').value = cleanRelated.join(', ');
+          }
+          iconSlot.classList.remove('ai-loading-icon');
+          iconSlot.innerHTML = getOffsetSvg('check', 'yellow', 18);
+          iconSlot.classList.add('is-drawing');
+          showToast('AIで意味と関連ワードを自動入力しました');
+          setTimeout(() => {
+            iconSlot.classList.remove('is-drawing');
+            iconSlot.innerHTML = getOffsetSvg('sparkle', 'yellow', 18);
+          }, 1100);
+        } catch {
+          showToast('AI検索に失敗しました。時間をおいてお試しください');
+          iconSlot.classList.remove('ai-loading-icon');
+          iconSlot.innerHTML = getOffsetSvg('sparkle', 'yellow', 18);
+        } finally {
+          btn.disabled = false;
+          label.textContent = 'AIで意味を調べる';
+        }
+      }
+
+      async function fetchAiRelatedWords(word, meaning, memo) {
+        const existingWords = getExistingWordListForPrompt(word);
+        const existingBlock = existingWords.length
+          ? `図鑑に登録済みの他の言葉: ${existingWords.join('、')}\n`
+          : '';
+
+        const userPrompt = `ポケット図鑑の関連ワードを判定してください。絵文字は使わないでください。
+対象の言葉: 「${word}」
+意味: ${meaning || '（未入力）'}
+メモ: ${memo || '（未入力）'}
+${existingBlock}ルール:
+1. 対象の言葉と意味・背景・連想・カテゴリが近い関連ワードを3〜5個選んでください。
+2. 図鑑に登録済みの他の言葉の中に本当に関連が深いものがあれば、そのままの表記で優先的に含めてください（無関係なものは無理に含めないでください）。
+3. 残りは図鑑を広げたくなるような魅力的な関連語・類語・対義語・背景語を選んでください。
+4. 対象の言葉そのものは含めないでください。`;
+
+        const schema = {
+          type: 'OBJECT',
+          properties: {
+            relatedWords: { type: 'ARRAY', items: { type: 'STRING' } }
+          },
+          required: ['relatedWords']
+        };
+
+        const data = await callGeminiJson(userPrompt, schema);
+        return normalizeRelatedWords(data.relatedWords, word);
+      }
+
+      async function runAiRelatedForForm() {
+        const word = document.getElementById('formWord').value.trim();
+        if (!word) {
+          showToast('先にことばを入力してください');
+          document.getElementById('formWord').focus();
+          return;
+        }
+        const meaning = document.getElementById('formMeaning').value.trim();
+        const memo = document.getElementById('formMemo').value.trim();
+
+        const btn = document.getElementById('btnAiRelated');
+        const label = document.getElementById('aiRelatedBtnLabel');
+        const iconSlot = document.getElementById('aiRelatedBtnIcon');
+        btn.disabled = true;
+        iconSlot.classList.add('ai-loading-icon');
+        iconSlot.innerHTML = getOffsetSvg('sparkle', 'yellow', 16);
+        label.textContent = '判定中...';
+
+        try {
+          const related = await fetchAiRelatedWords(word, meaning, memo);
+          if (!related.length) throw new Error('empty');
+          document.getElementById('formRelated').value = related.join(', ');
+          iconSlot.classList.remove('ai-loading-icon');
+          iconSlot.innerHTML = getOffsetSvg('check', 'yellow', 16);
+          iconSlot.classList.add('is-drawing');
+          showToast('関連ワードをAIで判定しました');
+          setTimeout(() => {
+            iconSlot.classList.remove('is-drawing');
+            iconSlot.innerHTML = getOffsetSvg('sparkle', 'yellow', 16);
+          }, 1100);
+        } catch {
+          showToast('関連ワードの判定に失敗しました');
+          iconSlot.classList.remove('ai-loading-icon');
+          iconSlot.innerHTML = getOffsetSvg('sparkle', 'yellow', 16);
+        } finally {
+          btn.disabled = false;
+          label.textContent = 'AIで判定';
+        }
+      }
+
+      async function runAiRelatedForDetail() {
+        const w = state.words.find(x => x.id === currentDetailId);
+        if (!w) return;
+
+        const btn = document.getElementById('btnDetailAiRelated');
+        const label = document.getElementById('detailAiRelatedLabel');
+        const iconSlot = document.getElementById('detailAiRelatedIcon');
+        btn.disabled = true;
+        iconSlot.classList.add('ai-loading-icon');
+        iconSlot.innerHTML = getOffsetSvg('sparkle', 'yellow', 16);
+        label.textContent = '判定中...';
+
+        try {
+          const related = await fetchAiRelatedWords(w.word, w.meaning, w.memo);
+          if (!related.length) throw new Error('empty');
+          w.relatedWords = related;
+          saveState();
+          renderAll();
+          openDetail(w.id);
+          iconSlot.classList.remove('ai-loading-icon');
+          iconSlot.innerHTML = getOffsetSvg('check', 'yellow', 16);
+          iconSlot.classList.add('is-drawing');
+          showToast('関連ワードを更新しました');
+          setTimeout(() => {
+            iconSlot.classList.remove('is-drawing');
+            iconSlot.innerHTML = getOffsetSvg('sparkle', 'yellow', 16);
+          }, 1100);
+        } catch {
+          showToast('関連ワードの判定に失敗しました');
+          iconSlot.classList.remove('ai-loading-icon');
+          iconSlot.innerHTML = getOffsetSvg('sparkle', 'yellow', 16);
+        } finally {
+          btn.disabled = false;
+          label.textContent = 'AIで判定';
+        }
+      }
+
+      /* ======================================================================
+         7. Event Bindings
+         ====================================================================== */
+      function bindEvents() {
+        // Brand Logo Tap Bounce
+        const brandMark = document.querySelector('.brand-mark');
+        brandMark.addEventListener('click', () => {
+          brandMark.classList.remove('is-bouncing');
+          void brandMark.offsetWidth;
+          brandMark.classList.add('is-bouncing');
+        });
+
+        // Bottom Nav
+        document.querySelectorAll('[data-nav]').forEach(btn => {
+          btn.addEventListener('click', () => switchView(btn.dataset.nav));
+        });
+        document.getElementById('navAddBtn').addEventListener('click', () => openWordForm(null));
+
+        // Search
+        const searchInput = document.getElementById('searchInput');
+        const clearBtn = document.getElementById('searchClearBtn');
+        searchInput.addEventListener('input', () => {
+          searchQuery = searchInput.value;
+          clearBtn.classList.toggle('visible', searchQuery.length > 0);
+          renderHome();
+        });
+        clearBtn.addEventListener('click', () => {
+          searchInput.value = '';
+          searchQuery = '';
+          clearBtn.classList.remove('visible');
+          renderHome();
+          searchInput.focus();
+        });
+
+        // Category Bar
+        document.getElementById('categoryBar').addEventListener('click', e => {
+          const pill = e.target.closest('[data-cat]');
+          if (!pill) return;
+          activeCategory = pill.dataset.cat;
+          renderHome();
+        });
+
+        // Sort Pills
+        document.querySelectorAll('[data-sort]').forEach(btn => {
+          btn.addEventListener('click', () => {
+            activeSort = btn.dataset.sort;
+            document.querySelectorAll('[data-sort]').forEach(b => b.classList.toggle('active', b === btn));
+            renderHome();
+          });
+        });
+
+        // Reset Filters
+        document.getElementById('btnResetFilters').addEventListener('click', () => {
+          activeCategory = 'all';
+          activeSort = 'newest';
+          searchQuery = '';
+          searchInput.value = '';
+          clearBtn.classList.remove('visible');
+          document.querySelectorAll('[data-sort]').forEach(b => b.classList.toggle('active', b.dataset.sort === 'newest'));
+          renderHome();
+        });
+
+        // Cards Grid Click
+        document.getElementById('cardsGrid').addEventListener('click', e => {
+          const favBtn = e.target.closest('[data-fav-id]');
+          if (favBtn) {
+            e.stopPropagation();
+            const w = state.words.find(x => x.id === favBtn.dataset.favId);
+            if (w) {
+              w.favorite = !w.favorite;
+              saveState();
+              renderHome();
+              if (w.favorite) {
+                const updatedBtn = document.querySelector(`[data-fav-id="${w.id}"]`);
+                if (updatedBtn) updatedBtn.classList.add('just-faved');
+              }
+              showToast(w.favorite ? 'お気に入りに追加しました' : 'お気に入りを外しました');
+            }
+            return;
+          }
+          const card = e.target.closest('[data-word-id]');
+          if (card) openDetail(card.dataset.wordId);
+        });
+
+        // Review View Interactions
+        document.querySelectorAll('[data-review-filter]').forEach(btn => {
+          btn.addEventListener('click', () => {
+            reviewFilter = btn.dataset.reviewFilter;
+            reviewIndex = 0;
+            document.querySelectorAll('[data-review-filter]').forEach(b => b.classList.toggle('active', b === btn));
+            renderReview();
+          });
+        });
+
+        document.getElementById('reviewFlipScene').addEventListener('click', () => {
+          document.getElementById('reviewFlipCard').classList.toggle('is-flipped');
+          const circle = document.getElementById('reviewIconCircle');
+          circle.classList.remove('is-wiggling');
+          void circle.offsetWidth;
+          circle.classList.add('is-wiggling');
+        });
+
+        document.getElementById('btnReviewYet').addEventListener('click', () => {
+          const pool = getReviewPool();
+          if (!pool.length) return;
+          pool[reviewIndex].mastered = false;
+          saveState();
+          reviewIndex = (reviewIndex + 1) % pool.length;
+          renderReview();
+        });
+
+        document.getElementById('btnReviewDone').addEventListener('click', () => {
+          const pool = getReviewPool();
+          if (!pool.length) return;
+          pool[reviewIndex].mastered = true;
+          saveState();
+          showToast('おぼえたにしました');
+          const nextPool = getReviewPool();
+          if (nextPool.length) {
+            reviewIndex = reviewFilter === 'unmastered' ? (reviewIndex % nextPool.length) : ((reviewIndex + 1) % nextPool.length);
+          }
+          renderReview();
+        });
+
+        // Stats Quick List
+        document.getElementById('statQuickList').addEventListener('click', e => {
+          const btn = e.target.closest('[data-quick-id]');
+          if (btn) openDetail(btn.dataset.quickId);
+        });
+
+        // Detail Modal Controls
+        document.getElementById('detailRelatedChips').addEventListener('click', e => {
+          const jumpChip = e.target.closest('[data-jump-id]');
+          if (jumpChip) {
+            const target = state.words.find(x => x.id === jumpChip.dataset.jumpId);
+            if (target) {
+              openDetail(target.id);
+              showToast(`「${target.word}」を開きました`);
+            }
+            return;
+          }
+          const chip = e.target.closest('[data-lookup-word]');
+          if (!chip) return;
+          const targetWord = chip.dataset.lookupWord;
+          closeModal('detailModal');
+          openWordForm(null, targetWord, true);
+        });
+
+        document.getElementById('btnDetailAiRelated').addEventListener('click', runAiRelatedForDetail);
+
+        document.getElementById('btnDetailMastered').addEventListener('click', () => {
+          const w = state.words.find(x => x.id === currentDetailId);
+          if (!w) return;
+          w.mastered = !w.mastered;
+          saveState();
+          document.getElementById('btnDetailMastered').textContent = w.mastered ? 'おぼえた済' : 'おぼえた';
+          renderAll();
+        });
+
+        document.getElementById('btnDetailFav').addEventListener('click', () => {
+          const w = state.words.find(x => x.id === currentDetailId);
+          if (!w) return;
+          w.favorite = !w.favorite;
+          saveState();
+          document.getElementById('btnDetailFav').textContent = w.favorite ? 'お気に入り済' : 'お気に入り';
+          renderAll();
+        });
+
+        document.getElementById('btnDetailEdit').addEventListener('click', () => {
+          const id = currentDetailId;
+          closeModal('detailModal');
+          openWordForm(id);
+        });
+
+        document.getElementById('btnDetailDelete').addEventListener('click', () => {
+          const w = state.words.find(x => x.id === currentDetailId);
+          if (!w) return;
+          openConfirm('ことばの削除', `「${w.word}」を削除しますか？`, () => {
+            state.words = state.words.filter(x => x.id !== w.id);
+            saveState();
+            closeModal('detailModal');
+            renderAll();
+            showToast('削除しました');
+          });
+        });
+
+        // Form Modal & AI Lookup
+        document.getElementById('tonePills').addEventListener('click', e => {
+          const pill = e.target.closest('[data-tone]');
+          if (!pill) return;
+          selectedTone = pill.dataset.tone;
+          document.querySelectorAll('#tonePills .tone-pill').forEach(b => b.classList.toggle('active', b === pill));
+        });
+
+        document.getElementById('btnAiLookup').addEventListener('click', runAiLookup);
+        document.getElementById('btnAiRelated').addEventListener('click', runAiRelatedForForm);
+
+        document.getElementById('wordForm').addEventListener('submit', e => {
+          e.preventDefault();
+          const id = document.getElementById('formId').value;
+          const word = document.getElementById('formWord').value.trim();
+          if (!word) {
+            showToast('ことばを入力してください');
+            return;
+          }
+          const relatedWords = document.getElementById('formRelated').value
+            .split(/[,、\s]+/).map(s => s.trim()).filter(Boolean);
+
+          const payload = {
+            word,
+            furigana: document.getElementById('formFurigana').value.trim(),
+            category: document.getElementById('formCategory').value,
+            meaning: document.getElementById('formMeaning').value.trim(),
+            memo: document.getElementById('formMemo').value.trim(),
+            relatedWords
+          };
+
+          if (id) {
+            const idx = state.words.findIndex(x => x.id === id);
+            if (idx !== -1) {
+              state.words[idx] = { ...state.words[idx], ...payload };
+            }
+            showToast('ことばを更新しました');
+          } else {
+            const newWord = {
+              id: 'w_' + Date.now(),
+              ...payload,
+              favorite: false,
+              mastered: false,
+              createdAt: new Date().toISOString().slice(0, 10)
+            };
+            state.words.unshift(newWord);
+            showToast('ことばを登録しました');
+          }
+
+          saveState();
+          closeModal('formModal');
+          renderAll();
+        });
+
+        // Settings: Animation Mode & Preview
+        document.getElementById('animModeGrid').addEventListener('click', e => {
+          const btn = e.target.closest('[data-anim-mode]');
+          if (!btn) return;
+          state.animMode = btn.dataset.animMode;
+          saveState();
+          applyAnimMode();
+          renderSettings();
+          showToast('アイコンの動きを変更しました');
+        });
+
+        document.getElementById('animPreviewIcons').addEventListener('click', e => {
+          const box = e.target.closest('.anim-preview-box');
+          if (!box) return;
+          const slot = box.querySelector('.icon-slot');
+          slot.style.animation = 'none';
+          void slot.offsetWidth;
+          slot.style.animation = 'icomoPurun 0.48s var(--ease-spring)';
+        });
+
+        // Settings: API Key & Data Backup
+        document.getElementById('btnSaveApiKey').addEventListener('click', () => {
+          localStorage.setItem(API_KEY_STORAGE, document.getElementById('apiKeyInput').value.trim());
+          showToast('APIキー設定を保存しました');
+        });
+
+        document.getElementById('btnExportJson').addEventListener('click', () => {
+          const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
+          const url = URL.createObjectURL(blob);
+          const a = document.createElement('a');
+          a.href = url;
+          a.download = `pocket-zukan-${new Date().toISOString().slice(0, 10)}.json`;
+          document.body.appendChild(a);
+          a.click();
+          a.remove();
+          URL.revokeObjectURL(url);
+          showToast('バックアップを書き出しました');
+        });
+
+        document.getElementById('btnImportJson').addEventListener('click', () => {
+          document.getElementById('importJsonFile').click();
+        });
+
+        document.getElementById('importJsonFile').addEventListener('change', e => {
+          const file = e.target.files[0];
+          if (!file) return;
+          const reader = new FileReader();
+          reader.onload = ev => {
+            try {
+              const parsed = JSON.parse(ev.target.result);
+              if (!parsed || !Array.isArray(parsed.words)) {
+                throw new Error('Invalid format');
+              }
+              state.words = parsed.words;
+              if (parsed.animMode) state.animMode = parsed.animMode;
+              saveState();
+              renderAll();
+              showToast(`${state.words.length} 語のデータを読み込みました`);
+            } catch {
+              showToast('JSONファイルの形式が正しくありません');
+            } finally {
+              e.target.value = '';
+            }
+          };
+          reader.readAsText(file);
+        });
+
+        document.getElementById('btnDeleteSamples').addEventListener('click', () => {
+          const sampleCount = state.words.filter(w => String(w.id || '').startsWith('sample_')).length;
+          if (sampleCount === 0) {
+            showToast('削除できるサンプルデータはありません');
+            return;
+          }
+          openConfirm(
+            'サンプルデータの削除',
+            `初期サンプル（${sampleCount} 語）をまとめて削除しますか？自分で登録したことばは残ります。`,
+            () => {
+              state.words = state.words.filter(w => !String(w.id || '').startsWith('sample_'));
+              saveState();
+              renderAll();
+              showToast(`サンプル ${sampleCount} 語を削除しました`);
+            }
+          );
+        });
+
+        document.getElementById('btnResetSamples').addEventListener('click', () => {
+          openConfirm('サンプルデータに戻す', '現在の登録データを初期の6語に戻しますか？', () => {
+            state.words = createSampleWords();
+            saveState();
+            renderAll();
+            showToast('サンプルデータに戻しました');
+          });
+        });
+
+        // Generic Modal Close & Confirm
+        document.querySelectorAll('[data-close-modal]').forEach(btn => {
+          btn.addEventListener('click', () => closeModal(btn.dataset.closeModal));
+        });
+        document.querySelectorAll('.modal-backdrop').forEach(b => {
+          b.addEventListener('click', e => { if (e.target === b) b.classList.remove('open'); });
+        });
+        document.getElementById('btnConfirmCancel').addEventListener('click', () => {
+          confirmFn = null;
+          closeModal('confirmModal');
+        });
+        document.getElementById('btnConfirmOk').addEventListener('click', () => {
+          const fn = confirmFn;
+          confirmFn = null;
+          closeModal('confirmModal');
+          if (typeof fn === 'function') fn();
+        });
+      }
+
+      renderAll();
+      bindEvents();
+    })();
+  </script>
+</body>
+</html>
