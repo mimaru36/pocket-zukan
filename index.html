@@ -776,13 +776,13 @@
     .cards-grid {
       display: grid;
       grid-template-columns: 1fr;
-      gap: 14px;
+      gap: 12px;
     }
 
     @media (min-width: 640px) {
       .cards-grid {
         grid-template-columns: repeat(2, minmax(0, 1fr));
-        gap: 18px;
+        gap: 16px;
       }
     }
 
@@ -791,10 +791,10 @@
       border: 1px solid var(--border-soft);
       border-radius: var(--radius-card);
       box-shadow: var(--shadow-card);
-      padding: 18px 20px;
+      padding: 16px 18px;
       display: flex;
       flex-direction: column;
-      gap: 12px;
+      gap: 10px;
       cursor: pointer;
       touch-action: manipulation;
       -webkit-user-select: none;
@@ -828,8 +828,8 @@
     }
 
     .card-icon-circle {
-      width: 44px;
-      height: 44px;
+      width: 42px;
+      height: 42px;
       border-radius: 50%;
       display: flex;
       align-items: center;
@@ -890,41 +890,30 @@
     .card-body {
       display: flex;
       flex-direction: column;
-      gap: 4px;
+      gap: 3px;
     }
 
     .card-word {
       font-family: var(--font-display);
-      font-size: 1.14rem;
+      font-size: 1.16rem;
       font-weight: 700;
       color: var(--ink);
       line-height: 1.35;
     }
 
     .card-furigana {
-      font-size: 0.76rem;
+      font-size: 0.78rem;
       color: var(--ink-light);
       line-height: 1.3;
-    }
-
-    .card-meaning-preview {
-      font-size: 0.87rem;
-      color: var(--ink-muted);
-      line-height: 1.6;
-      margin-top: 4px;
-      display: -webkit-box;
-      -webkit-line-clamp: 2;
-      -webkit-box-orient: vertical;
-      overflow: hidden;
     }
 
     .card-foot {
       display: flex;
       align-items: center;
-      justify-content: space-between;
+      justify-content: flex-start;
       gap: 8px;
       margin-top: auto;
-      padding-top: 8px;
+      padding-top: 9px;
       border-top: 1px solid var(--border-soft);
     }
 
@@ -936,11 +925,11 @@
     }
 
     .mini-tag {
-      font-size: 0.7rem;
+      font-size: 0.72rem;
       color: var(--ink-muted);
       background: var(--bg-page);
       border: 1px solid var(--border-soft);
-      padding: 1px 8px;
+      padding: 2px 9px;
       border-radius: var(--radius-pill);
       white-space: nowrap;
     }
@@ -2943,7 +2932,7 @@
 
         grid.innerHTML = list.map((w, idx) => {
           const cat = getCategoryMeta(w.category);
-          const related = Array.isArray(w.relatedWords) ? w.relatedWords.slice(0, 3) : [];
+          const related = Array.isArray(w.relatedWords) ? w.relatedWords.slice(0, 4) : [];
           return `
             <article class="dict-card" data-word-id="${escapeHtml(w.id)}" style="--card-i:${Math.min(idx, 10)};">
               <div class="card-head">
@@ -2963,14 +2952,13 @@
               <div class="card-body">
                 <h2 class="card-word">${escapeHtml(w.word)}</h2>
                 ${w.furigana ? `<div class="card-furigana">${escapeHtml(w.furigana)}</div>` : ''}
-                <p class="card-meaning-preview">${escapeHtml(w.meaning || '意味はまだ登録されていません。')}</p>
               </div>
+              ${related.length ? `
               <div class="card-foot">
                 <div class="mini-tags">
                   ${related.map(r => `<span class="mini-tag">${escapeHtml(r)}</span>`).join('')}
                 </div>
-                <span class="card-date tabular-nums">${escapeHtml(w.createdAt || '')}</span>
-              </div>
+              </div>` : ''}
             </article>`;
         }).join('');
       }
