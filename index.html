@@ -3,6 +3,11 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <meta name="theme-color" content="#FAF9F5">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <meta name="apple-mobile-web-app-title" content="ポケット図鑑">
   <title>ポケット図鑑 | POCKET ZUKAN</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -22,15 +27,15 @@
       --ink-muted: #767B87;
       --ink-light: #9EA2AE;
 
-      /* 3-Color "ずらし面" Palette (Customizable in Settings) */
+      /* 3-Color "ずらし面" Accent Palette */
       --c-pink: #F7B9C9;
       --c-yellow: #FBE295;
       --c-blue: #AEDBF5;
 
-      /* Soft Pastel Tints */
-      --tint-pink: color-mix(in srgb, var(--c-pink) 24%, #FFFFFF);
-      --tint-yellow: color-mix(in srgb, var(--c-yellow) 28%, #FFFFFF);
-      --tint-blue: color-mix(in srgb, var(--c-blue) 24%, #FFFFFF);
+      /* Soft Pastel Tints (with fallback-safe values) */
+      --tint-pink: #FCEEF2;
+      --tint-yellow: #FDF5DA;
+      --tint-blue: #EAF5FC;
 
       /* Floating Bottom Nav */
       --nav-bg: #1F2229;
@@ -54,6 +59,11 @@
       box-sizing: border-box;
       margin: 0;
       padding: 0;
+    }
+
+    /* Guarantee hidden attribute works even on flex/grid containers */
+    [hidden] {
+      display: none !important;
     }
 
     html {
@@ -404,7 +414,7 @@
       position: sticky;
       top: 0;
       z-index: 30;
-      background: rgba(250, 249, 245, 0.9);
+      background: rgba(250, 249, 245, 0.92);
       backdrop-filter: blur(12px);
       -webkit-backdrop-filter: blur(12px);
       border-bottom: 1px solid rgba(239, 236, 228, 0.85);
@@ -437,6 +447,7 @@
       align-items: center;
       justify-content: center;
       padding: 5px;
+      cursor: pointer;
     }
 
     .brand-text {
@@ -721,10 +732,6 @@
       flex-shrink: 0;
       padding: 7px;
     }
-
-    .tint-pink { background: var(--tint-pink); }
-    .tint-yellow { background: var(--tint-yellow); }
-    .tint-blue { background: var(--tint-blue); }
 
     .cat-label-pill {
       font-family: var(--font-display);
@@ -1216,7 +1223,7 @@
     }
 
     /* ==========================================================================
-       8. KEPT Floating Dark Pill Bottom Navigation Bar
+       8. Floating Dark Pill Bottom Navigation Bar
        ========================================================================== */
     .bottom-nav-wrap {
       position: fixed;
@@ -1651,20 +1658,6 @@
       white-space: pre-wrap;
     }
 
-    .spinner {
-      width: 16px;
-      height: 16px;
-      border: 2px solid rgba(43, 45, 52, 0.2);
-      border-top-color: var(--ink);
-      border-radius: 50%;
-      animation: spin 0.7s linear infinite;
-      display: inline-block;
-    }
-
-    @keyframes spin {
-      to { transform: rotate(360deg); }
-    }
-
     .sr-file { display: none; }
 
     /* Toast */
@@ -1700,13 +1693,13 @@
     }
   </style>
 </head>
-<body>
+<body data-anim="purun">
 
   <!-- Compact Clean Header -->
   <header class="site-header">
     <div class="app-container header-inner">
       <div class="brand">
-        <div class="brand-mark">
+        <div class="brand-mark" id="brandMark">
           <span class="icon-slot icon-24" id="brandIconSlot"></span>
         </div>
         <div class="brand-text">
@@ -1746,9 +1739,9 @@
 
       <div class="empty-state" id="emptyState" hidden>
         <span class="icon-slot icon-40" id="emptyIconSlot"></span>
-        <h3>ことばが見つかりませんでした</h3>
-        <p>検索条件をかえるか、下の「＋」ボタンからあたらしい言葉を登録してみてください。</p>
-        <button type="button" class="btn btn-secondary btn-sm" id="btnResetFilters">すべて表示する</button>
+        <h3 id="emptyTitle">ことばが見つかりませんでした</h3>
+        <p id="emptyDesc">下の「＋」ボタンから、あたらしい言葉を登録してみてください。</p>
+        <button type="button" class="btn btn-secondary btn-sm" id="btnResetFilters" hidden>すべて表示する</button>
       </div>
     </section>
 
@@ -1853,7 +1846,7 @@
     </section>
 
     <!-- ======================================================================
-         VIEW 4: 設定 (Settings & iCOMO Customization)
+         VIEW 4: 設定 (Settings — Clean & Minimal)
          ====================================================================== -->
     <section id="viewSettings" class="view-section" aria-label="設定">
       <!-- Icon Animation Mode -->
@@ -1927,7 +1920,7 @@
   </main>
 
   <!-- ========================================================================
-       KEPT Floating Dark Pill Bottom Navigation Bar
+       Floating Dark Pill Bottom Navigation Bar
        ======================================================================== -->
   <nav class="bottom-nav-wrap" aria-label="メインナビゲーション">
     <div class="bottom-nav">
@@ -2117,19 +2110,37 @@
       'use strict';
 
       /* ======================================================================
-         1. Constants, Categories & Sample Data (Zero Emojis)
+         1. Safe Storage Helpers & Constants (Zero Emojis)
          ====================================================================== */
       const STORAGE_KEY = 'pocket_zukan_clean_v2';
       const API_KEY_STORAGE = 'pocket_zukan_gemini_key';
 
+      function safeStorageGet(key) {
+        try {
+          return window.localStorage ? window.localStorage.getItem(key) : null;
+        } catch (err) {
+          return null;
+        }
+      }
+
+      function safeStorageSet(key, value) {
+        try {
+          if (window.localStorage) {
+            window.localStorage.setItem(key, value);
+          }
+        } catch (err) {
+          // Ignore sandboxed or full storage errors safely
+        }
+      }
+
       const CATEGORIES = [
-        { id: 'ことば',     label: 'ことば',     color: 'pink',   icon: 'bubble', accentColor: '#E8557A' },
-        { id: '生きもの',   label: '生きもの',   color: 'yellow', icon: 'bird',   accentColor: '#FED77C' },
-        { id: '科学・自然', label: '科学・自然', color: 'blue',   icon: 'leaf',   accentColor: '#5CC3A0' },
-        { id: '歴史・文化', label: '歴史・文化', color: 'blue',   icon: 'book',   accentColor: '#6B9CFF' },
-        { id: '政治・経済', label: '政治・経済', color: 'blue',   icon: 'growth', accentColor: '#A37CFE' },
-        { id: '暮らし',     label: '暮らし',     color: 'yellow', icon: 'cup',    accentColor: '#FF9D5C' },
-        { id: 'その他',     label: 'その他',     color: 'blue',   icon: 'other',  accentColor: '#808C93' }
+        { id: 'ことば',     label: 'ことば',     color: 'pink',   icon: 'bubble', accentColor: '#E8557A', softBg: '#FCEBF0' },
+        { id: '生きもの',   label: '生きもの',   color: 'yellow', icon: 'bird',   accentColor: '#FED77C', softBg: '#FEF7E5' },
+        { id: '科学・自然', label: '科学・自然', color: 'blue',   icon: 'leaf',   accentColor: '#5CC3A0', softBg: '#E7F6F0' },
+        { id: '歴史・文化', label: '歴史・文化', color: 'blue',   icon: 'book',   accentColor: '#6B9CFF', softBg: '#EBF2FF' },
+        { id: '政治・経済', label: '政治・経済', color: 'blue',   icon: 'growth', accentColor: '#A37CFE', softBg: '#F1ECFF' },
+        { id: '暮らし',     label: '暮らし',     color: 'yellow', icon: 'cup',    accentColor: '#FF9D5C', softBg: '#FFF1E6' },
+        { id: 'その他',     label: 'その他',     color: 'blue',   icon: 'other',  accentColor: '#808C93', softBg: '#EEF0F2' }
       ];
 
       function createSampleWords() {
@@ -2212,18 +2223,20 @@
       /* ======================================================================
          2. Offset-Fill ("ずらし面") & iCOMO SVG Icon Library
          ====================================================================== */
-      function getOffsetSvg(name, color = 'pink', size = 24) {
+      function getOffsetSvg(name, color, size) {
+        const safeColor = color || 'pink';
+        const safeSize = size || 24;
         const fillMap = {
           pink: 'var(--c-pink)',
           yellow: 'var(--c-yellow)',
           blue: 'var(--c-blue)'
         };
-        const fill = fillMap[color] || fillMap.pink;
+        const fill = fillMap[safeColor] || fillMap.pink;
         const stroke = 'var(--ink)';
 
         switch (name) {
           case 'logo':
-            return `<svg width="${size}" height="${size}" viewBox="0 0 48 48" fill="none" aria-hidden="true">
+            return `<svg width="${safeSize}" height="${safeSize}" viewBox="0 0 48 48" fill="none" aria-hidden="true">
               <g class="icomo-fill">
                 <rect x="13" y="10" width="28" height="32" rx="6" fill="var(--c-yellow)"/>
                 <circle cx="34" cy="18" r="5" fill="var(--c-pink)"/>
@@ -2235,7 +2248,7 @@
               </g>
             </svg>`;
           case 'search':
-            return `<svg width="${size}" height="${size}" viewBox="0 0 48 48" fill="none" aria-hidden="true">
+            return `<svg width="${safeSize}" height="${safeSize}" viewBox="0 0 48 48" fill="none" aria-hidden="true">
               <g class="icomo-fill">
                 <circle cx="24" cy="24" r="12" fill="var(--c-pink)"/>
               </g>
@@ -2245,13 +2258,13 @@
               </g>
             </svg>`;
           case 'close':
-            return `<svg width="${size}" height="${size}" viewBox="0 0 48 48" fill="none" aria-hidden="true">
+            return `<svg width="${safeSize}" height="${safeSize}" viewBox="0 0 48 48" fill="none" aria-hidden="true">
               <g class="icomo-stroke">
                 <path d="M13 13L35 35M35 13L13 35" stroke="${stroke}" stroke-width="4" stroke-linecap="round"/>
               </g>
             </svg>`;
           case 'all':
-            return `<svg width="${size}" height="${size}" viewBox="0 0 48 48" fill="none" aria-hidden="true">
+            return `<svg width="${safeSize}" height="${safeSize}" viewBox="0 0 48 48" fill="none" aria-hidden="true">
               <g class="icomo-fill">
                 <rect x="11" y="11" width="12" height="12" rx="3" fill="var(--c-pink)"/>
                 <rect x="28" y="28" width="12" height="12" rx="3" fill="var(--c-yellow)"/>
@@ -2264,7 +2277,7 @@
               </g>
             </svg>`;
           case 'bubble':
-            return `<svg width="${size}" height="${size}" viewBox="0 0 48 48" fill="none" aria-hidden="true">
+            return `<svg width="${safeSize}" height="${safeSize}" viewBox="0 0 48 48" fill="none" aria-hidden="true">
               <g class="icomo-fill">
                 <path d="M13 11L41 11A4 4 0 0 1 45 15L45 31A4 4 0 0 1 41 35L28.66 35A4 4 0 0 0 25.83 36.17L21.12 40.88A1.24 1.24 0 0 1 19 40.01L19 39A4 4 0 0 0 15 35L13 35A4 4 0 0 1 9 31L9 15A4 4 0 0 1 13 11Z" fill="#E8557A"/>
               </g>
@@ -2274,7 +2287,7 @@
               </g>
             </svg>`;
           case 'bird':
-            return `<svg width="${size}" height="${size}" viewBox="0 0 48 48" fill="none" aria-hidden="true">
+            return `<svg width="${safeSize}" height="${safeSize}" viewBox="0 0 48 48" fill="none" aria-hidden="true">
               <g class="icomo-fill">
                 <path d="M13 21L17 21A2 2 0 0 0 19 19A10 10 0 0 1 37 13L41.49 16.37A3.8 3.8 0 0 1 41.9 22.1L39 25A14 14 0 0 1 25 39L21 39A12 12 0 0 1 9 27L9 25A4 4 0 0 1 13 21Z" fill="#FED77C"/>
               </g>
@@ -2286,7 +2299,7 @@
               </g>
             </svg>`;
           case 'leaf':
-            return `<svg width="${size}" height="${size}" viewBox="0 0 48 48" fill="none" aria-hidden="true">
+            return `<svg width="${safeSize}" height="${safeSize}" viewBox="0 0 48 48" fill="none" aria-hidden="true">
               <g class="icomo-fill">
                 <path d="M27 9A14 14 0 0 1 27 37A14 14 0 0 1 27 9Z" fill="#5CC3A0"/>
               </g>
@@ -2296,7 +2309,7 @@
               </g>
             </svg>`;
           case 'book':
-            return `<svg width="${size}" height="${size}" viewBox="0 0 48 48" fill="none" aria-hidden="true">
+            return `<svg width="${safeSize}" height="${safeSize}" viewBox="0 0 48 48" fill="none" aria-hidden="true">
               <g class="icomo-fill">
                 <path d="M25.21 12.11L19.84 9.42A4 4 0 0 0 18.06 9L13 9A4 4 0 0 0 9 13L9 29A4 4 0 0 0 13 33L18.06 33A4 4 0 0 1 19.84 33.42L25.21 36.11A4 4 0 0 0 28.79 36.11L34.16 33.42A4 4 0 0 1 35.94 33L41 33A4 4 0 0 0 45 29L45 13A4 4 0 0 0 41 9L35.94 9A4 4 0 0 0 34.16 9.42L28.79 12.11A4 4 0 0 1 25.21 12.11Z" fill="#6B9CFF"/>
               </g>
@@ -2307,7 +2320,7 @@
               </g>
             </svg>`;
           case 'growth':
-            return `<svg width="${size}" height="${size}" viewBox="0 0 48 48" fill="none" aria-hidden="true">
+            return `<svg width="${safeSize}" height="${safeSize}" viewBox="0 0 48 48" fill="none" aria-hidden="true">
               <g class="icomo-fill">
                 <path d="M27 12A15 15 0 0 1 27 42A15 15 0 0 1 27 12Z" fill="#A37CFE"/>
               </g>
@@ -2317,7 +2330,7 @@
               </g>
             </svg>`;
           case 'cup':
-            return `<svg width="${size}" height="${size}" viewBox="0 0 48 48" fill="none" aria-hidden="true">
+            return `<svg width="${safeSize}" height="${safeSize}" viewBox="0 0 48 48" fill="none" aria-hidden="true">
               <g class="icomo-fill">
                 <path d="M13 21L29 21A4 4 0 0 1 33 25L33 41A4 4 0 0 1 29 45L13 45A4 4 0 0 1 9 41L9 25A4 4 0 0 1 13 21Z" fill="#FF9D5C"/>
               </g>
@@ -2328,7 +2341,7 @@
               </g>
             </svg>`;
           case 'other':
-            return `<svg width="${size}" height="${size}" viewBox="0 0 48 48" fill="none" aria-hidden="true">
+            return `<svg width="${safeSize}" height="${safeSize}" viewBox="0 0 48 48" fill="none" aria-hidden="true">
               <g class="icomo-fill">
                 <path d="M27 12A15 15 0 0 1 27 42A15 15 0 0 1 27 12Z" fill="#808C93"/>
               </g>
@@ -2339,13 +2352,13 @@
               </g>
             </svg>`;
           case 'heart':
-            return `<svg width="${size}" height="${size}" viewBox="0 0 48 48" fill="none" aria-hidden="true">
+            return `<svg width="${safeSize}" height="${safeSize}" viewBox="0 0 48 48" fill="none" aria-hidden="true">
               <g class="icomo-stroke">
                 <path d="M21.17 37.17L10 26A9.9 9.9 0 0 1 24 12A9.9 9.9 0 0 1 38 26L26.83 37.17A4 4 0 0 1 21.17 37.17Z" fill="none" stroke="var(--ink-light)" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
               </g>
             </svg>`;
           case 'heartFilled':
-            return `<svg width="${size}" height="${size}" viewBox="0 0 48 48" fill="none" aria-hidden="true">
+            return `<svg width="${safeSize}" height="${safeSize}" viewBox="0 0 48 48" fill="none" aria-hidden="true">
               <g class="heart-sparkles">
                 <circle cx="9" cy="11" r="2.2" fill="#FE86C6"/>
                 <circle cx="39" cy="11" r="2.2" fill="var(--c-yellow)"/>
@@ -2361,7 +2374,7 @@
               </g>
             </svg>`;
           case 'check':
-            return `<svg width="${size}" height="${size}" viewBox="0 0 48 48" fill="none" aria-hidden="true">
+            return `<svg width="${safeSize}" height="${safeSize}" viewBox="0 0 48 48" fill="none" aria-hidden="true">
               <g class="icomo-fill">
                 <circle cx="26" cy="26" r="14" fill="${fill}"/>
               </g>
@@ -2370,7 +2383,7 @@
               </g>
             </svg>`;
           case 'sparkle':
-            return `<svg width="${size}" height="${size}" viewBox="0 0 48 48" fill="none" aria-hidden="true">
+            return `<svg width="${safeSize}" height="${safeSize}" viewBox="0 0 48 48" fill="none" aria-hidden="true">
               <g class="icomo-fill">
                 <path d="M27 10L30.5 21.5L42 25L30.5 28.5L27 40L23.5 28.5L12 25L23.5 21.5L27 10Z" fill="${fill}"/>
               </g>
@@ -2380,32 +2393,32 @@
               </g>
             </svg>`;
           case 'navHome':
-            return `<svg width="${size}" height="${size}" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+            return `<svg width="${safeSize}" height="${safeSize}" viewBox="0 0 24 24" fill="none" aria-hidden="true">
               <path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H19a1 1 0 0 1 1 1v15.5a1.5 1.5 0 0 1-1.5 1.5H6.5A2.5 2.5 0 0 1 4 18.5v-13Z" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/>
               <path d="M8 3v18M12 8h4M12 12h3" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
             </svg>`;
           case 'navReview':
-            return `<svg width="${size}" height="${size}" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+            return `<svg width="${safeSize}" height="${safeSize}" viewBox="0 0 24 24" fill="none" aria-hidden="true">
               <rect x="4" y="6" width="13" height="14" rx="2.5" stroke="currentColor" stroke-width="2"/>
               <path d="M8 4h9.5A2.5 2.5 0 0 1 20 6.5V16" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
               <path d="M8 11.5h5M8 15h3.5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
             </svg>`;
           case 'navAdd':
-            return `<svg width="${size}" height="${size}" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+            return `<svg width="${safeSize}" height="${safeSize}" viewBox="0 0 24 24" fill="none" aria-hidden="true">
               <path d="M12 5v14M5 12h14" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/>
             </svg>`;
           case 'navStats':
-            return `<svg width="${size}" height="${size}" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+            return `<svg width="${safeSize}" height="${safeSize}" viewBox="0 0 24 24" fill="none" aria-hidden="true">
               <path d="M5 19v-5M12 19V9M19 19V5" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/>
               <path d="M3 19h18" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
             </svg>`;
           case 'navSettings':
-            return `<svg width="${size}" height="${size}" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+            return `<svg width="${safeSize}" height="${safeSize}" viewBox="0 0 24 24" fill="none" aria-hidden="true">
               <circle cx="12" cy="12" r="3" stroke="currentColor" stroke-width="2"/>
               <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09a1.65 1.65 0 0 0-1-1.51 1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09a1.65 1.65 0 0 0 1.51-1 1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.6.85 1 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1Z" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
             </svg>`;
           default:
-            return `<svg width="${size}" height="${size}" viewBox="0 0 48 48" fill="none" aria-hidden="true">
+            return `<svg width="${safeSize}" height="${safeSize}" viewBox="0 0 48 48" fill="none" aria-hidden="true">
               <circle cx="26" cy="26" r="14" fill="${fill}"/>
               <circle cx="23" cy="23" r="14" stroke="${stroke}" stroke-width="3.6"/>
             </svg>`;
@@ -2417,26 +2430,134 @@
       }
 
       function getCategoryBgStyle(cat) {
-        const accent = (cat && cat.accentColor) ? cat.accentColor : '#808C93';
-        return `background: color-mix(in srgb, ${accent} 18%, #FFFFFF);`;
+        const bg = (cat && cat.softBg) ? cat.softBg : '#EEF0F2';
+        return `background:${bg};`;
       }
 
       /* ======================================================================
-         3. App State & Persistence
+         3. Silent PWA Icon & Manifest Setup (Background-only, Zero UI)
+         ====================================================================== */
+      function setupSilentPwa() {
+        try {
+          function buildAppIconDataUrl(px) {
+            const canvas = document.createElement('canvas');
+            canvas.width = px;
+            canvas.height = px;
+            const ctx = canvas.getContext('2d');
+            if (!ctx) return '';
+
+            const s = px / 512;
+            ctx.scale(s, s);
+
+            // Soft off-white background
+            ctx.fillStyle = '#FAF9F5';
+            ctx.fillRect(0, 0, 512, 512);
+
+            // Offset pastel shapes ("ずらし面")
+            function roundRectPath(x, y, w, h, r) {
+              ctx.beginPath();
+              ctx.moveTo(x + r, y);
+              ctx.lineTo(x + w - r, y);
+              ctx.quadraticCurveTo(x + w, y, x + w, y + r);
+              ctx.lineTo(x + w, y + h - r);
+              ctx.quadraticCurveTo(x + w, y + h, x + w - r, y + h);
+              ctx.lineTo(x + r, y + h);
+              ctx.quadraticCurveTo(x, y + h, x, y + h - r);
+              ctx.lineTo(x, y + r);
+              ctx.quadraticCurveTo(x, y, x + r, y);
+              ctx.closePath();
+            }
+
+            // Cream yellow offset body
+            roundRectPath(136, 108, 272, 316, 52);
+            ctx.fillStyle = '#FBE295';
+            ctx.fill();
+
+            // Pastel pink accent dot
+            ctx.beginPath();
+            ctx.arc(348, 196, 46, 0, Math.PI * 2);
+            ctx.fillStyle = '#F7B9C9';
+            ctx.fill();
+
+            // Pastel blue bookmark ribbon
+            roundRectPath(192, 326, 152, 38, 19);
+            ctx.fillStyle = '#AEDBF5';
+            ctx.fill();
+
+            // Charcoal crisp outline
+            ctx.strokeStyle = '#2B2D34';
+            ctx.lineWidth = 28;
+            ctx.lineCap = 'round';
+            ctx.lineJoin = 'round';
+
+            roundRectPath(106, 86, 272, 316, 52);
+            ctx.stroke();
+
+            // Book spine & lines
+            ctx.beginPath();
+            ctx.moveTo(174, 86);
+            ctx.lineTo(174, 402);
+            ctx.moveTo(228, 184);
+            ctx.lineTo(318, 184);
+            ctx.moveTo(228, 250);
+            ctx.lineTo(298, 250);
+            ctx.stroke();
+
+            return canvas.toDataURL('image/png');
+          }
+
+          const icon192 = buildAppIconDataUrl(192);
+          const icon512 = buildAppIconDataUrl(512);
+          if (!icon192) return;
+
+          const head = document.head;
+          const addLink = (rel, href, sizes, type) => {
+            const link = document.createElement('link');
+            link.rel = rel;
+            link.href = href;
+            if (sizes) link.sizes = sizes;
+            if (type) link.type = type;
+            head.appendChild(link);
+          };
+
+          addLink('icon', icon192, '192x192', 'image/png');
+          addLink('apple-touch-icon', icon192, '192x192');
+
+          const manifest = {
+            name: 'ポケット図鑑 | POCKET ZUKAN',
+            short_name: 'ポケット図鑑',
+            start_url: '.',
+            display: 'standalone',
+            background_color: '#FAF9F5',
+            theme_color: '#FAF9F5',
+            icons: [
+              { src: icon192, sizes: '192x192', type: 'image/png', purpose: 'any maskable' },
+              { src: icon512 || icon192, sizes: '512x512', type: 'image/png', purpose: 'any maskable' }
+            ]
+          };
+          const manifestBlob = new Blob([JSON.stringify(manifest)], { type: 'application/manifest+json' });
+          addLink('manifest', URL.createObjectURL(manifestBlob));
+        } catch (err) {
+          // Silently skip PWA icon/manifest injection if restricted by host sandbox
+        }
+      }
+
+      /* ======================================================================
+         4. App State & Persistence
          ====================================================================== */
       function loadState() {
         try {
-          const raw = localStorage.getItem(STORAGE_KEY);
+          const raw = safeStorageGet(STORAGE_KEY);
           if (raw) {
             const parsed = JSON.parse(raw);
-            if (Array.isArray(parsed.words)) {
+            if (parsed && Array.isArray(parsed.words)) {
               return {
                 words: parsed.words,
                 animMode: parsed.animMode || 'purun'
               };
             }
           }
-        } catch {
+        } catch (err) {
           // Ignore corrupted storage and fall back to sample data
         }
         return {
@@ -2456,11 +2577,7 @@
       let confirmFn = null;
 
       function saveState() {
-        try {
-          localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
-        } catch {
-          // Storage quota exceeded or unavailable
-        }
+        safeStorageSet(STORAGE_KEY, JSON.stringify(state));
       }
 
       function applyAnimMode() {
@@ -2468,7 +2585,7 @@
       }
 
       /* ======================================================================
-         4. Utilities, Modals & Navigation
+         5. Utilities, Modals & Navigation
          ====================================================================== */
       function escapeHtml(str) {
         return String(str || '')
@@ -2481,6 +2598,7 @@
 
       function showToast(message) {
         const container = document.getElementById('toastContainer');
+        if (!container) return;
         const el = document.createElement('div');
         el.className = 'toast';
         el.textContent = message;
@@ -2537,7 +2655,7 @@
       }
 
       /* ======================================================================
-         5. Rendering Views & Modals
+         6. Rendering Views & Modals
          ====================================================================== */
       function renderStaticIcons() {
         document.getElementById('brandIconSlot').innerHTML = getOffsetSvg('logo', 'yellow', 24);
@@ -2622,9 +2740,22 @@
 
         const grid = document.getElementById('cardsGrid');
         const empty = document.getElementById('emptyState');
+        const emptyTitle = document.getElementById('emptyTitle');
+        const emptyDesc = document.getElementById('emptyDesc');
+        const resetBtn = document.getElementById('btnResetFilters');
 
         if (!list.length) {
           grid.innerHTML = '';
+          const hasFilter = activeCategory !== 'all' || q.length > 0;
+          if (state.words.length === 0) {
+            emptyTitle.textContent = 'まだことばが登録されていません';
+            emptyDesc.textContent = '下の「＋」ボタンから、最初の言葉を登録してみてください。';
+            resetBtn.hidden = true;
+          } else {
+            emptyTitle.textContent = 'ことばが見つかりませんでした';
+            emptyDesc.textContent = '検索条件やカテゴリをかえるか、下の「＋」ボタンから新しく登録してみてください。';
+            resetBtn.hidden = !hasFilter;
+          }
           empty.hidden = false;
           return;
         }
@@ -2790,7 +2921,7 @@
             <span class="icon-slot icon-24">${getOffsetSvg(cat.icon, cat.color, 24)}</span>
           </div>`).join('');
 
-        const savedKey = localStorage.getItem(API_KEY_STORAGE) || '';
+        const savedKey = safeStorageGet(API_KEY_STORAGE) || '';
         document.getElementById('apiKeyInput').value = savedKey;
 
         const sampleCount = state.words.filter(w => String(w.id || '').startsWith('sample_')).length;
@@ -2851,7 +2982,7 @@
         openModal('detailModal');
       }
 
-      function openWordForm(id = null, prefillWord = '', autoAi = false) {
+      function openWordForm(id, prefillWord, autoAi) {
         const w = id ? state.words.find(x => x.id === id) : null;
         document.getElementById('formModalTitle').textContent = w ? 'ことばを編集' : 'あたらしい言葉を登録';
         document.getElementById('btnSaveWord').textContent = w ? '更新する' : '保存する';
@@ -2872,9 +3003,9 @@
       }
 
       /* ======================================================================
-         6. Gemini AI Meaning & Related Words Lookup
+         7. Gemini AI Meaning & Related Words Lookup
          ====================================================================== */
-      function getExistingWordListForPrompt(excludeWord = '') {
+      function getExistingWordListForPrompt(excludeWord) {
         const ex = String(excludeWord || '').trim().toLowerCase();
         return state.words
           .map(w => w.word)
@@ -2882,7 +3013,7 @@
           .slice(0, 60);
       }
 
-      function normalizeRelatedWords(list, excludeWord = '') {
+      function normalizeRelatedWords(list, excludeWord) {
         if (!Array.isArray(list)) return [];
         const ex = String(excludeWord || '').trim().toLowerCase();
         const seen = new Set();
@@ -2899,15 +3030,15 @@
       }
 
       async function callGeminiJson(prompt, responseSchema) {
-        const userKey = (localStorage.getItem(API_KEY_STORAGE) || '').trim();
+        const userKey = (safeStorageGet(API_KEY_STORAGE) || '').trim();
         const apiKey = userKey || '';
-        const endpoint = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash-preview-09-2025:generateContent?key=${encodeURIComponent(apiKey)}`;
+        const endpoint = `https://generativelanguage.googleapis.com/v1beta/models/gemini-3-flash-preview:generateContent?key=${encodeURIComponent(apiKey)}`;
 
         const payload = {
           contents: [{ parts: [{ text: prompt }] }],
           generationConfig: {
             responseMimeType: 'application/json',
-            responseSchema
+            responseSchema: responseSchema
           }
         };
 
@@ -2919,14 +3050,14 @@
               headers: { 'Content-Type': 'application/json' },
               body: JSON.stringify(payload)
             });
-            if (!res.ok) throw new Error(`HTTP ${res.status}`);
+            if (!res.ok) throw new Error('HTTP ' + res.status);
             const json = await res.json();
-            const rawText = json?.candidates?.[0]?.content?.parts?.[0]?.text || '';
+            const rawText = (json && json.candidates && json.candidates[0] && json.candidates[0].content && json.candidates[0].content.parts && json.candidates[0].content.parts[0] && json.candidates[0].content.parts[0].text) || '';
             const cleaned = rawText.replace(/^```json\s*/i, '').replace(/```$/i, '').trim();
             return JSON.parse(cleaned);
           } catch (err) {
             lastErr = err;
-            await new Promise(r => setTimeout(r, 600 * Math.pow(2, attempt)));
+            await new Promise(r => setTimeout(r, 800 * Math.pow(2, attempt)));
           }
         }
         throw lastErr || new Error('Gemini API request failed');
@@ -2998,7 +3129,7 @@
             iconSlot.classList.remove('is-drawing');
             iconSlot.innerHTML = getOffsetSvg('sparkle', 'yellow', 18);
           }, 1100);
-        } catch {
+        } catch (err) {
           showToast('AI検索に失敗しました。時間をおいてお試しください');
           iconSlot.classList.remove('ai-loading-icon');
           iconSlot.innerHTML = getOffsetSvg('sparkle', 'yellow', 18);
@@ -3066,7 +3197,7 @@ ${existingBlock}ルール:
             iconSlot.classList.remove('is-drawing');
             iconSlot.innerHTML = getOffsetSvg('sparkle', 'yellow', 16);
           }, 1100);
-        } catch {
+        } catch (err) {
           showToast('関連ワードの判定に失敗しました');
           iconSlot.classList.remove('ai-loading-icon');
           iconSlot.innerHTML = getOffsetSvg('sparkle', 'yellow', 16);
@@ -3103,7 +3234,7 @@ ${existingBlock}ルール:
             iconSlot.classList.remove('is-drawing');
             iconSlot.innerHTML = getOffsetSvg('sparkle', 'yellow', 16);
           }, 1100);
-        } catch {
+        } catch (err) {
           showToast('関連ワードの判定に失敗しました');
           iconSlot.classList.remove('ai-loading-icon');
           iconSlot.innerHTML = getOffsetSvg('sparkle', 'yellow', 16);
@@ -3114,16 +3245,18 @@ ${existingBlock}ルール:
       }
 
       /* ======================================================================
-         7. Event Bindings
+         8. Event Bindings
          ====================================================================== */
       function bindEvents() {
         // Brand Logo Tap Bounce
-        const brandMark = document.querySelector('.brand-mark');
-        brandMark.addEventListener('click', () => {
-          brandMark.classList.remove('is-bouncing');
-          void brandMark.offsetWidth;
-          brandMark.classList.add('is-bouncing');
-        });
+        const brandMark = document.getElementById('brandMark');
+        if (brandMark) {
+          brandMark.addEventListener('click', () => {
+            brandMark.classList.remove('is-bouncing');
+            void brandMark.offsetWidth;
+            brandMark.classList.add('is-bouncing');
+          });
+        }
 
         // Bottom Nav
         document.querySelectorAll('[data-nav]').forEach(btn => {
@@ -3322,28 +3455,27 @@ ${existingBlock}ルール:
             .split(/[,、\s]+/).map(s => s.trim()).filter(Boolean);
 
           const payload = {
-            word,
+            word: word,
             furigana: document.getElementById('formFurigana').value.trim(),
             category: document.getElementById('formCategory').value,
             meaning: document.getElementById('formMeaning').value.trim(),
             memo: document.getElementById('formMemo').value.trim(),
-            relatedWords
+            relatedWords: relatedWords
           };
 
           if (id) {
             const idx = state.words.findIndex(x => x.id === id);
             if (idx !== -1) {
-              state.words[idx] = { ...state.words[idx], ...payload };
+              state.words[idx] = Object.assign({}, state.words[idx], payload);
             }
             showToast('ことばを更新しました');
           } else {
-            const newWord = {
+            const newWord = Object.assign({
               id: 'w_' + Date.now(),
-              ...payload,
               favorite: false,
               mastered: false,
               createdAt: new Date().toISOString().slice(0, 10)
-            };
+            }, payload);
             state.words.unshift(newWord);
             showToast('ことばを登録しました');
           }
@@ -3375,7 +3507,7 @@ ${existingBlock}ルール:
 
         // Settings: API Key & Data Backup
         document.getElementById('btnSaveApiKey').addEventListener('click', () => {
-          localStorage.setItem(API_KEY_STORAGE, document.getElementById('apiKeyInput').value.trim());
+          safeStorageSet(API_KEY_STORAGE, document.getElementById('apiKeyInput').value.trim());
           showToast('APIキー設定を保存しました');
         });
 
@@ -3411,7 +3543,7 @@ ${existingBlock}ルール:
               saveState();
               renderAll();
               showToast(`${state.words.length} 語のデータを読み込みました`);
-            } catch {
+            } catch (err) {
               showToast('JSONファイルの形式が正しくありません');
             } finally {
               e.target.value = '';
@@ -3466,8 +3598,24 @@ ${existingBlock}ルール:
         });
       }
 
-      renderAll();
-      bindEvents();
+      /* ======================================================================
+         9. Safe Startup
+         ====================================================================== */
+      function init() {
+        try {
+          renderAll();
+          bindEvents();
+          setTimeout(setupSilentPwa, 0);
+        } catch (err) {
+          console.error('Initialization error:', err);
+        }
+      }
+
+      if (document.readyState === 'loading') {
+        document.addEventListener('DOMContentLoaded', init);
+      } else {
+        init();
+      }
     })();
   </script>
 </body>
