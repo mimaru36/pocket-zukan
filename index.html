@@ -1327,6 +1327,66 @@
       padding-bottom: 0;
     }
 
+    .ai-test-box {
+      margin-top: 12px;
+      padding: 12px 14px;
+      border-radius: 14px;
+      background: var(--bg-page);
+      border: 1px solid var(--border-soft);
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .ai-test-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .ai-status-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      font-family: var(--font-display);
+      font-size: 0.8rem;
+      font-weight: 700;
+      color: var(--ink);
+    }
+
+    .ai-status-dot {
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      background: var(--ink-light);
+      flex-shrink: 0;
+      transition: background-color 0.2s;
+    }
+
+    .ai-status-dot.is-loading {
+      background: #F59E0B;
+      animation: icomoFloat 1s ease-in-out infinite;
+    }
+
+    .ai-status-dot.is-ok {
+      background: #22C55E;
+      box-shadow: 0 0 0 3px rgba(34, 197, 94, 0.18);
+    }
+
+    .ai-status-dot.is-err {
+      background: #EF4444;
+      box-shadow: 0 0 0 3px rgba(239, 68, 68, 0.18);
+    }
+
+    .ai-status-detail {
+      font-size: 0.78rem;
+      color: var(--ink-muted);
+      line-height: 1.55;
+      word-break: break-word;
+    }
+
     /* ==========================================================================
        8. Floating Dark Pill Bottom Navigation Bar
        ========================================================================== */
@@ -1989,6 +2049,19 @@
         <div style="display:flex;gap:8px;flex-wrap:wrap;">
           <input type="password" id="apiKeyInput" class="text-input" style="flex:1;min-width:180px;" placeholder="AIza...（空欄のままでも動作します）">
           <button type="button" class="btn btn-primary btn-sm" id="btnSaveApiKey">保存</button>
+        </div>
+        <div class="ai-test-box">
+          <div class="ai-test-top">
+            <span class="ai-status-badge">
+              <span class="ai-status-dot" id="aiStatusDot"></span>
+              <span id="aiStatusText">動作未確認</span>
+            </span>
+            <button type="button" class="btn btn-secondary btn-sm" id="btnTestAi">
+              <span class="icon-slot icon-16" id="aiTestIcon"></span>
+              <span id="aiTestLabel">接続テスト</span>
+            </button>
+          </div>
+          <div class="ai-status-detail" id="aiStatusDetail">「接続テスト」を押すと、AI検索・関連ワード判定が正常に動くか確認できます。</div>
         </div>
       </div>
 
@@ -2778,6 +2851,8 @@
         document.getElementById('aiBtnIcon').innerHTML = getOffsetSvg('sparkle', 'yellow', 18);
         document.getElementById('aiRelatedBtnIcon').innerHTML = getOffsetSvg('sparkle', 'yellow', 16);
         document.getElementById('detailAiRelatedIcon').innerHTML = getOffsetSvg('sparkle', 'yellow', 16);
+        const aiTestIcon = document.getElementById('aiTestIcon');
+        if (aiTestIcon) aiTestIcon.innerHTML = getOffsetSvg('sparkle', 'yellow', 16);
 
         document.querySelectorAll('[data-ui-close]').forEach(slot => {
           slot.innerHTML = getOffsetSvg('close', 'pink', 18);
@@ -3029,6 +3104,13 @@
 
         const savedKey = safeStorageGet(API_KEY_STORAGE) || '';
         document.getElementById('apiKeyInput').value = savedKey;
+        const aiStatusDetail = document.getElementById('aiStatusDetail');
+        const aiStatusDot = document.getElementById('aiStatusDot');
+        if (aiStatusDetail && aiStatusDot && !aiStatusDot.classList.contains('is-ok') && !aiStatusDot.classList.contains('is-err') && !aiStatusDot.classList.contains('is-loading')) {
+          aiStatusDetail.textContent = savedKey
+            ? '設定済みのGemini APIキーで接続テストを行えます。'
+            : 'APIキー空欄（プレビュー環境向け設定）です。「接続テスト」で動作を確認できます。';
+        }
 
         const sampleCount = state.words.filter(w => String(w.id || '').startsWith('sample_')).length;
         const deleteSamplesBtn = document.getElementById('btnDeleteSamples');
@@ -3062,95 +3144,112 @@
           memoSec.hidden = true;
         }
 
+        const relSec = document.getElementById('detailRelatedSec');
         const relChips = document.getElementById('detailRelatedChips');
-        const rel = Array.isArray(w.relatedWords) ? w.relatedWords : [];
-        if (rel.length) {
-          relChips.innerHTML = rel.map(wordStr => {
-            const match = state.words.find(x => x.id !== w.id && x.word.toLowerCase() === String(wordStr).trim().toLowerCase());
+        const relList = Array.isArray(w.relatedWords) ? w.relatedWords : [];
+        relSec.hidden = false;
+        if (relList.length) {
+          relChips.innerHTML = relList.map(r => {
+            const match = state.words.find(x => x.id !== w.id && String(x.word || '').trim().toLowerCase() === String(r).trim().toLowerCase());
             if (match) {
-              return `<button type="button" class="related-chip in-zukan" data-jump-id="${escapeHtml(match.id)}">
-                <span>${escapeHtml(wordStr)}</span>
-                <span class="related-chip-badge">図鑑</span>
-              </button>`;
+              return `<button type="button" class="related-chip in-zukan" data-jump-id="${escapeHtml(match.id)}"><span>${escapeHtml(r)}</span><span class="related-chip-badge">図鑑</span></button>`;
             }
-            return `<button type="button" class="related-chip" data-lookup-word="${escapeHtml(wordStr)}">
-              <span>${escapeHtml(wordStr)}</span>
-              <span class="related-chip-badge">AI検索</span>
-            </button>`;
+            return `<button type="button" class="related-chip" data-lookup-word="${escapeHtml(r)}"><span>${escapeHtml(r)}</span></button>`;
           }).join('');
         } else {
-          relChips.innerHTML = `<span style="font-size:0.8rem;color:var(--ink-light);">まだ登録されていません。「AIで判定」で追加できます。</span>`;
+          relChips.innerHTML = `<span style="font-size:0.8rem;color:var(--ink-muted);">まだありません。「AIで判定」から提案できます。</span>`;
         }
 
         document.getElementById('detailDate').textContent = w.createdAt || '';
         document.getElementById('btnDetailMastered').textContent = w.mastered ? 'おぼえた済' : 'おぼえた';
         document.getElementById('btnDetailFav').textContent = w.favorite ? 'お気に入り済' : 'お気に入り';
         openModal('detailModal');
-        triggerTapAnim(document.getElementById('detailIconCircle'), 'is-tapped', 520);
       }
 
-      function openWordForm(id, prefillWord, autoAi) {
-        const w = id ? state.words.find(x => x.id === id) : null;
-        document.getElementById('formModalTitle').textContent = w ? 'ことばを編集' : 'あたらしい言葉を登録';
-        document.getElementById('btnSaveWord').textContent = w ? '更新する' : '保存する';
-        document.getElementById('formId').value = w ? w.id : '';
-        document.getElementById('formWord').value = w ? w.word : (prefillWord || '');
-        document.getElementById('formFurigana').value = w ? (w.furigana || '') : '';
-        document.getElementById('formCategory').value = (w && CATEGORIES.some(c => c.id === w.category)) ? w.category : CATEGORIES[0].id;
-        document.getElementById('formMeaning').value = w ? (w.meaning || '') : '';
-        document.getElementById('formMemo').value = w ? (w.memo || '') : '';
-        document.getElementById('formRelated').value = (w && Array.isArray(w.relatedWords)) ? w.relatedWords.join(', ') : '';
+      function openWordForm(id, presetWord, autoLookup) {
+        const titleEl = document.getElementById('formModalTitle');
+        const idEl = document.getElementById('formId');
+        const wordEl = document.getElementById('formWord');
+        const furiganaEl = document.getElementById('formFurigana');
+        const catEl = document.getElementById('formCategory');
+        const meaningEl = document.getElementById('formMeaning');
+        const memoEl = document.getElementById('formMemo');
+        const relatedEl = document.getElementById('formRelated');
+
+        if (id) {
+          const w = state.words.find(x => x.id === id);
+          if (!w) return;
+          titleEl.textContent = 'ことばを編集';
+          idEl.value = w.id;
+          wordEl.value = w.word || '';
+          furiganaEl.value = w.furigana || '';
+          catEl.value = CATEGORIES.some(c => c.id === w.category) ? w.category : CATEGORIES[0].id;
+          meaningEl.value = w.meaning || '';
+          memoEl.value = w.memo || '';
+          relatedEl.value = Array.isArray(w.relatedWords) ? w.relatedWords.join(', ') : '';
+        } else {
+          titleEl.textContent = 'あたらしい言葉を登録';
+          idEl.value = '';
+          wordEl.value = presetWord || '';
+          furiganaEl.value = '';
+          catEl.value = (activeCategory !== 'all' && CATEGORIES.some(c => c.id === activeCategory)) ? activeCategory : CATEGORIES[0].id;
+          meaningEl.value = '';
+          memoEl.value = '';
+          relatedEl.value = '';
+        }
 
         openModal('formModal');
-        if (autoAi && prefillWord) {
-          setTimeout(() => runAiLookup(), 120);
+        if (autoLookup && presetWord) {
+          setTimeout(() => runAiLookup(), 60);
         } else {
-          setTimeout(() => document.getElementById('formWord').focus(), 80);
+          setTimeout(() => wordEl.focus(), 60);
         }
       }
 
-      /* ======================================================================
-         7. Animation Helper & Gemini AI Helpers
-         ====================================================================== */
-      function triggerTapAnim(el, className, durationMs) {
+      function triggerTapAnim(el, className, duration) {
         if (!el || state.animMode === 'off') return;
         const cls = className || 'is-tapped';
+        const ms = duration || 500;
         el.classList.remove(cls);
         void el.offsetWidth;
         el.classList.add(cls);
-        clearTimeout(el._tapAnimTimer);
-        el._tapAnimTimer = setTimeout(() => {
+        if (el._tapTimer) clearTimeout(el._tapTimer);
+        el._tapTimer = setTimeout(() => {
           el.classList.remove(cls);
-        }, durationMs || 500);
+        }, ms);
       }
 
+      /* ======================================================================
+         7. Gemini AI Integration (Lookup, Related Words & Health Check)
+         ====================================================================== */
       function getExistingWordListForPrompt(excludeWord) {
-        const excludeLower = String(excludeWord || '').trim().toLowerCase();
+        const exclude = String(excludeWord || '').trim().toLowerCase();
         return state.words
           .map(w => String(w.word || '').trim())
-          .filter(w => w && w.toLowerCase() !== excludeLower)
-          .slice(0, 80);
+          .filter(w => w && w.toLowerCase() !== exclude)
+          .slice(0, 60);
       }
 
-      function normalizeRelatedWords(list, excludeWord) {
+      function normalizeRelatedWords(list, selfWord) {
         if (!Array.isArray(list)) return [];
-        const excludeLower = String(excludeWord || '').trim().toLowerCase();
+        const selfLower = String(selfWord || '').trim().toLowerCase();
         const seen = new Set();
-        const result = [];
+        const out = [];
         for (const item of list) {
-          const cleaned = String(item || '').trim();
-          const key = cleaned.toLowerCase();
-          if (!cleaned || key === excludeLower || seen.has(key)) continue;
-          seen.add(key);
-          result.push(cleaned);
-          if (result.length >= 5) break;
+          const clean = String(item || '').trim();
+          if (!clean) continue;
+          const lower = clean.toLowerCase();
+          if (lower === selfLower || seen.has(lower)) continue;
+          seen.add(lower);
+          out.push(clean);
+          if (out.length >= 6) break;
         }
-        return result;
+        return out;
       }
 
-      async function callGeminiJson(userPrompt, responseSchema) {
+      async function callGeminiJson(userPrompt, responseSchema, maxAttempts) {
         const apiKey = (safeStorageGet(API_KEY_STORAGE) || '').trim();
-        const url = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash-preview-09-2025:generateContent?key=${encodeURIComponent(apiKey)}`;
+        const url = `https://generativelanguage.googleapis.com/v1beta/models/gemini-3-flash-preview:generateContent?key=${encodeURIComponent(apiKey)}`;
         const body = {
           contents: [{ parts: [{ text: userPrompt }] }],
           generationConfig: {
@@ -3159,25 +3258,116 @@
           }
         };
 
+        const attempts = typeof maxAttempts === 'number' ? maxAttempts : 3;
         let lastErr = null;
-        for (let attempt = 0; attempt < 3; attempt++) {
+        for (let attempt = 0; attempt < attempts; attempt++) {
           try {
             const res = await fetch(url, {
               method: 'POST',
               headers: { 'Content-Type': 'application/json' },
               body: JSON.stringify(body)
             });
-            if (!res.ok) throw new Error('HTTP ' + res.status);
+            if (!res.ok) {
+              let apiMessage = '';
+              try {
+                const errJson = await res.json();
+                apiMessage = (errJson && errJson.error && errJson.error.message) ? errJson.error.message : '';
+              } catch (_) {
+                // ignore parse error
+              }
+              const httpErr = new Error('HTTP ' + res.status);
+              httpErr.status = res.status;
+              httpErr.apiMessage = apiMessage;
+              throw httpErr;
+            }
             const json = await res.json();
             const rawText = (json && json.candidates && json.candidates[0] && json.candidates[0].content && json.candidates[0].content.parts && json.candidates[0].content.parts[0] && json.candidates[0].content.parts[0].text) || '';
             const cleaned = rawText.replace(/^`{3}json\s*/i, '').replace(/`{3}$/i, '').trim();
             return JSON.parse(cleaned);
           } catch (err) {
             lastErr = err;
-            await new Promise(r => setTimeout(r, 800 * Math.pow(2, attempt)));
+            // Don't retry auth/client errors during health checks
+            if (err && (err.status === 400 || err.status === 401 || err.status === 403)) {
+              break;
+            }
+            if (attempt < attempts - 1) {
+              await new Promise(r => setTimeout(r, 800 * Math.pow(2, attempt)));
+            }
           }
         }
         throw lastErr || new Error('Gemini API request failed');
+      }
+
+      async function runAiHealthCheck() {
+        const btn = document.getElementById('btnTestAi');
+        const label = document.getElementById('aiTestLabel');
+        const iconSlot = document.getElementById('aiTestIcon');
+        const dot = document.getElementById('aiStatusDot');
+        const statusText = document.getElementById('aiStatusText');
+        const detail = document.getElementById('aiStatusDetail');
+        if (!btn || !dot || !statusText || !detail) return;
+
+        // Save any typed key before testing so user doesn't have to click save first
+        const inputVal = document.getElementById('apiKeyInput').value.trim();
+        safeStorageSet(API_KEY_STORAGE, inputVal);
+
+        btn.disabled = true;
+        dot.className = 'ai-status-dot is-loading';
+        statusText.textContent = '接続を確認中...';
+        detail.textContent = 'Gemini APIへテスト送信しています...';
+        iconSlot.classList.add('ai-loading-icon');
+        iconSlot.innerHTML = getOffsetSvg('sparkle', 'yellow', 16);
+        label.textContent = '確認中...';
+
+        const startTime = performance.now();
+        const schema = {
+          type: 'OBJECT',
+          properties: {
+            ok: { type: 'BOOLEAN' },
+            reply: { type: 'STRING' }
+          },
+          required: ['ok', 'reply']
+        };
+
+        try {
+          const data = await callGeminiJson(
+            'これはポケット図鑑の接続テストです。okをtrueにし、replyに「正常に動作しています」と短い日本語1文だけ返してください。絵文字は使わないでください。',
+            schema,
+            2
+          );
+          const elapsed = Math.round(performance.now() - startTime);
+          dot.className = 'ai-status-dot is-ok';
+          statusText.textContent = `接続OK（${elapsed}ms）`;
+          detail.textContent = `モデル: gemini-3-flash-preview ／ 応答: 「${data.reply || '正常に動作しています'}」`;
+          iconSlot.classList.remove('ai-loading-icon');
+          iconSlot.innerHTML = getOffsetSvg('check', 'yellow', 16);
+          iconSlot.classList.add('is-drawing');
+          showToast('AIは正常に動作しています');
+          setTimeout(() => {
+            iconSlot.classList.remove('is-drawing');
+            iconSlot.innerHTML = getOffsetSvg('sparkle', 'yellow', 16);
+          }, 1200);
+        } catch (err) {
+          dot.className = 'ai-status-dot is-err';
+          statusText.textContent = '接続エラー';
+          let reason = '通信に失敗しました。ネットワーク環境を確認して再度お試しください。';
+          if (err && (err.status === 400 || err.status === 401 || err.status === 403)) {
+            reason = inputVal
+              ? `APIキーが無効または権限エラーです（HTTP ${err.status}）。キーに余分な空白がないかご確認ください。`
+              : `APIキーが必要です（HTTP ${err.status}）。外部サイトで使う場合はGoogle AI Studioで取得したGemini APIキーを入力してください。`;
+          } else if (err && err.status === 429) {
+            reason = 'リクエスト上限（HTTP 429）に達しています。少し時間をおいてお試しください。';
+          } else if (err && err.status) {
+            reason = `サーバーエラーが発生しました（HTTP ${err.status}）。${err.apiMessage || ''}`;
+          }
+          detail.textContent = reason;
+          iconSlot.classList.remove('ai-loading-icon');
+          iconSlot.innerHTML = getOffsetSvg('sparkle', 'yellow', 16);
+          showToast('AIの接続テストに失敗しました');
+        } finally {
+          btn.disabled = false;
+          label.textContent = '接続テスト';
+        }
       }
 
       async function runAiLookup() {
@@ -3633,8 +3823,18 @@ ${existingBlock}ルール:
         // Settings: API Key & Data Backup
         document.getElementById('btnSaveApiKey').addEventListener('click', () => {
           safeStorageSet(API_KEY_STORAGE, document.getElementById('apiKeyInput').value.trim());
+          const dot = document.getElementById('aiStatusDot');
+          const statusText = document.getElementById('aiStatusText');
+          const detail = document.getElementById('aiStatusDetail');
+          if (dot && statusText && detail) {
+            dot.className = 'ai-status-dot';
+            statusText.textContent = '保存済み（未テスト）';
+            detail.textContent = '「接続テスト」を押して動作を確認してください。';
+          }
           showToast('APIキー設定を保存しました');
         });
+
+        document.getElementById('btnTestAi').addEventListener('click', runAiHealthCheck);
 
         document.getElementById('btnExportJson').addEventListener('click', () => {
           const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
