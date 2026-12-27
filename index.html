@@ -115,7 +115,8 @@
       justify-content: center;
       flex-shrink: 0;
       line-height: 0;
-      overflow: hidden;
+      overflow: visible;
+      will-change: transform;
     }
 
     .icon-slot > svg,
@@ -127,6 +128,7 @@
       display: block;
       flex-shrink: 0;
       object-fit: contain;
+      overflow: visible;
     }
 
     .icon-16 { width: 16px; height: 16px; }
@@ -140,63 +142,110 @@
     .icon-56 { width: 56px; height: 56px; }
 
     /* ==========================================================================
-       2.5. SVG Micro-Animations (Offset Shift, Purun, Yurayura, Slide, Off)
+       2.5. Mobile-First SVG & UI Animations (Purun, Yurayura, Slide, Off)
        ========================================================================== */
     .icomo-fill,
     .icomo-stroke {
-      transform-box: fill-box;
-      transform-origin: center;
+      transform-origin: 24px 24px;
+      will-change: transform;
       transition: transform 0.34s var(--ease-spring);
+    }
+
+    @keyframes cardFadeUp {
+      0% { opacity: 0; transform: translateY(14px) scale(0.97); }
+      100% { opacity: 1; transform: translateY(0) scale(1); }
     }
 
     @keyframes icomoFloat {
       0%, 100% { transform: translateY(0px); }
-      50% { transform: translateY(-3px); }
+      50% { transform: translateY(-3.5px); }
     }
 
     @keyframes icomoPurun {
       0% { transform: scale(1, 1); }
-      28% { transform: scale(1.18, 0.86); }
-      52% { transform: scale(0.9, 1.12); }
-      76% { transform: scale(1.06, 0.96); }
+      28% { transform: scale(1.2, 0.84); }
+      52% { transform: scale(0.88, 1.14); }
+      76% { transform: scale(1.07, 0.95); }
       100% { transform: scale(1, 1); }
+    }
+
+    /* Periodic playful bounce so mobile cards look alive without hover */
+    @keyframes icomoPurunIdle {
+      0%, 72%, 100% { transform: scale(1, 1) translateY(0); }
+      79% { transform: scale(1.16, 0.86) translateY(1.5px); }
+      86% { transform: scale(0.91, 1.12) translateY(-3.5px); }
+      93% { transform: scale(1.05, 0.96) translateY(0); }
+    }
+
+    @keyframes icomoFillIdlePulse {
+      0%, 72%, 100% { transform: translate(0, 0); }
+      82% { transform: translate(2.6px, 2.2px); }
+      91% { transform: translate(-0.8px, -0.6px); }
+    }
+
+    @keyframes icomoStrokeIdlePulse {
+      0%, 72%, 100% { transform: translate(0, 0); }
+      82% { transform: translate(-1.3px, -1.1px); }
+      91% { transform: translate(0.5px, 0.4px); }
     }
 
     @keyframes icomoPopBounce {
       0% { transform: translateY(0) scale(1); }
-      35% { transform: translateY(-6px) scale(1.16); }
-      65% { transform: translateY(1px) scale(0.94); }
+      35% { transform: translateY(-6px) scale(1.18); }
+      65% { transform: translateY(1px) scale(0.93); }
       100% { transform: translateY(0) scale(1); }
     }
 
     @keyframes icomoFillShift {
       0% { transform: translate(0, 0); }
-      40% { transform: translate(2.6px, 2.2px); }
-      72% { transform: translate(-1px, -0.8px); }
+      40% { transform: translate(3.2px, 2.6px); }
+      72% { transform: translate(-1.2px, -1px); }
       100% { transform: translate(0, 0); }
     }
 
     @keyframes icomoStrokeShift {
       0% { transform: translate(0, 0); }
-      40% { transform: translate(-1.6px, -1.4px); }
-      72% { transform: translate(0.7px, 0.6px); }
+      40% { transform: translate(-2px, -1.6px); }
+      72% { transform: translate(0.8px, 0.7px); }
       100% { transform: translate(0, 0); }
     }
 
+    /* Continuous risograph print-shift loop for "slide" mode on mobile */
+    @keyframes icomoFillSlideLoop {
+      0%, 100% { transform: translate(0px, 0px); }
+      30% { transform: translate(3px, 2.4px); }
+      55% { transform: translate(-1.4px, 1.8px); }
+      80% { transform: translate(2.2px, -1.6px); }
+    }
+
+    @keyframes icomoStrokeSlideLoop {
+      0%, 100% { transform: translate(0px, 0px); }
+      30% { transform: translate(-1.8px, -1.4px); }
+      55% { transform: translate(1px, -1px); }
+      80% { transform: translate(-1.2px, 1px); }
+    }
+
     @keyframes icomoBreathe {
-      0%, 100% { transform: translateY(0) scale(1); }
-      50% { transform: translateY(-2.5px) scale(1.04); }
+      0%, 100% { transform: translateY(0) rotate(0deg) scale(1); }
+      35% { transform: translateY(-3.5px) rotate(-3deg) scale(1.05); }
+      70% { transform: translateY(-1.5px) rotate(3deg) scale(1.03); }
     }
 
     @keyframes icomoFillDrift {
       0%, 100% { transform: translate(0, 0); }
-      50% { transform: translate(1.8px, -1.5px); }
+      50% { transform: translate(2.4px, -2px); }
+    }
+
+    @keyframes navAddSpin {
+      0% { transform: rotate(0deg) scale(1); }
+      45% { transform: rotate(90deg) scale(1.18); }
+      100% { transform: rotate(180deg) scale(1); }
     }
 
     @keyframes heartBurst {
       0% { opacity: 0; transform: scale(0.4); }
-      35% { opacity: 1; transform: scale(1.15); }
-      100% { opacity: 0; transform: scale(1.45); }
+      35% { opacity: 1; transform: scale(1.2); }
+      100% { opacity: 0; transform: scale(1.55); }
     }
 
     @keyframes sparkleSpinPulse {
@@ -224,74 +273,133 @@
 
     /* Brand mark idle float & tap bounce */
     body:not([data-anim="off"]) .brand-mark .icon-slot {
-      animation: icomoFloat 3.4s ease-in-out infinite;
+      animation: icomoFloat 3.2s ease-in-out infinite;
     }
     body:not([data-anim="off"]) .brand-mark.is-bouncing .icon-slot {
       animation: icomoPurun 0.48s var(--ease-spring);
     }
 
-    /* Nav items pop-bounce & central + spin */
+    /* Search icon reacts when focused on mobile */
+    body:not([data-anim="off"]) .search-box:focus-within .search-icon-wrap {
+      animation: icomoPurun 0.46s var(--ease-spring);
+    }
+    body:not([data-anim="off"]) .search-box:focus-within .search-icon-wrap .icomo-fill {
+      transform: translate(2.5px, 2px);
+    }
+
+    /* Nav items pop-bounce & central + spin (works on tap/touch!) */
     body:not([data-anim="off"]) .nav-item.is-popping .icon-slot {
       animation: icomoPopBounce 0.44s var(--ease-spring);
     }
-    body:not([data-anim="off"]) .nav-add-btn:hover .icon-slot,
-    body:not([data-anim="off"]) .nav-add-btn:active .icon-slot {
-      transform: rotate(90deg) scale(1.12);
-      transition: transform 0.32s var(--ease-spring);
+    body:not([data-anim="off"]) .nav-add-btn.is-spinning .icon-slot {
+      animation: navAddSpin 0.42s var(--ease-spring);
+    }
+    @media (hover: hover) {
+      body:not([data-anim="off"]) .nav-add-btn:hover .icon-slot {
+        transform: rotate(90deg) scale(1.12);
+      }
     }
     .nav-add-btn .icon-slot {
       transition: transform 0.32s var(--ease-spring);
     }
 
-    /* Card & Category Pill hover/active interactions */
-    body[data-anim="purun"] .dict-card:hover .card-icon-circle .icon-slot,
-    body[data-anim="purun"] .dict-card:active .card-icon-circle .icon-slot,
-    body[data-anim="purun"] .cat-pill:hover .icon-slot {
-      animation: icomoPurun 0.46s var(--ease-spring);
-    }
-    body:not([data-anim="off"]) .dict-card:hover .icomo-fill,
-    body:not([data-anim="off"]) .cat-pill:hover .icomo-fill,
-    body:not([data-anim="off"]) .cat-pill.active .icomo-fill {
-      transform: translate(2.2px, 1.8px);
-    }
-    body:not([data-anim="off"]) .dict-card:hover .icomo-stroke,
-    body:not([data-anim="off"]) .cat-pill:hover .icomo-stroke {
-      transform: translate(-1.4px, -1.2px);
+    /* Staggered card entrance on mobile & desktop */
+    body:not([data-anim="off"]) .dict-card {
+      animation: cardFadeUp 0.38s var(--ease-spring) backwards;
+      animation-delay: calc(var(--card-i, 0) * 45ms);
     }
 
-    /* Mode: yurayura (continuous gentle floating) */
+    /* Mode: purun (Mobile-first staggered idle bounce + lively tap response) */
+    body[data-anim="purun"] .dict-card .card-icon-circle .icon-slot,
+    body[data-anim="purun"] .anim-preview-box .icon-slot {
+      animation: icomoPurunIdle 4.2s var(--ease-spring) infinite;
+      animation-delay: calc(var(--card-i, 0) * 0.45s);
+    }
+    body[data-anim="purun"] .dict-card .icomo-fill,
+    body[data-anim="purun"] .anim-preview-box .icomo-fill {
+      animation: icomoFillIdlePulse 4.2s var(--ease-spring) infinite;
+      animation-delay: calc(var(--card-i, 0) * 0.45s);
+    }
+    body[data-anim="purun"] .dict-card .icomo-stroke,
+    body[data-anim="purun"] .anim-preview-box .icomo-stroke {
+      animation: icomoStrokeIdlePulse 4.2s var(--ease-spring) infinite;
+      animation-delay: calc(var(--card-i, 0) * 0.45s);
+    }
+    body[data-anim="purun"] .flip-icon-circle .icon-slot,
+    body[data-anim="purun"] .detail-hero .card-icon-circle .icon-slot {
+      animation: icomoPurunIdle 3.6s var(--ease-spring) infinite;
+    }
+    body[data-anim="purun"] .cat-pill.active .icon-slot {
+      animation: icomoPurunIdle 3.8s var(--ease-spring) infinite;
+    }
+
+    /* Mode: yurayura (continuous gentle floating & rocking) */
     body[data-anim="yurayura"] .card-icon-circle .icon-slot,
     body[data-anim="yurayura"] .flip-icon-circle .icon-slot,
-    body[data-anim="yurayura"] .anim-preview-box .icon-slot {
-      animation: icomoBreathe 3.2s ease-in-out infinite;
+    body[data-anim="yurayura"] .anim-preview-box .icon-slot,
+    body[data-anim="yurayura"] .cat-pill.active .icon-slot {
+      animation: icomoBreathe 3s ease-in-out infinite;
+      animation-delay: calc(var(--card-i, 0) * 0.28s);
     }
     body[data-anim="yurayura"] .icomo-fill {
-      animation: icomoFillDrift 3.6s ease-in-out infinite;
+      animation: icomoFillDrift 3.2s ease-in-out infinite;
+      animation-delay: calc(var(--card-i, 0) * 0.28s);
     }
 
-    /* Mode: slide (exaggerated risograph offset shift) */
-    body[data-anim="slide"] .dict-card:hover .icomo-fill,
-    body[data-anim="slide"] .cat-pill:hover .icomo-fill,
-    body[data-anim="slide"] .anim-preview-box:hover .icomo-fill {
-      animation: icomoFillShift 0.52s var(--ease-spring);
+    /* Mode: slide (continuous risograph print-shift loop visible on mobile!) */
+    body[data-anim="slide"] .card-icon-circle .icomo-fill,
+    body[data-anim="slide"] .flip-icon-circle .icomo-fill,
+    body[data-anim="slide"] .anim-preview-box .icomo-fill,
+    body[data-anim="slide"] .cat-pill.active .icomo-fill {
+      animation: icomoFillSlideLoop 2.8s var(--ease-spring) infinite;
+      animation-delay: calc(var(--card-i, 0) * 0.32s);
     }
-    body[data-anim="slide"] .dict-card:hover .icomo-stroke,
-    body[data-anim="slide"] .cat-pill:hover .icomo-stroke,
-    body[data-anim="slide"] .anim-preview-box:hover .icomo-stroke {
-      animation: icomoStrokeShift 0.52s var(--ease-spring);
+    body[data-anim="slide"] .card-icon-circle .icomo-stroke,
+    body[data-anim="slide"] .flip-icon-circle .icomo-stroke,
+    body[data-anim="slide"] .anim-preview-box .icomo-stroke,
+    body[data-anim="slide"] .cat-pill.active .icomo-stroke {
+      animation: icomoStrokeSlideLoop 2.8s var(--ease-spring) infinite;
+      animation-delay: calc(var(--card-i, 0) * 0.32s);
+    }
+
+    /* Instant Mobile Touch / Tap Feedback (.is-tapped class works on touchscreens) */
+    body:not([data-anim="off"]) .is-tapped .icon-slot,
+    body:not([data-anim="off"]) .dict-card.is-tapped .card-icon-circle .icon-slot {
+      animation: icomoPurun 0.46s var(--ease-spring) !important;
+    }
+    body:not([data-anim="off"]) .is-tapped .icomo-fill {
+      animation: icomoFillShift 0.48s var(--ease-spring) !important;
+    }
+    body:not([data-anim="off"]) .is-tapped .icomo-stroke {
+      animation: icomoStrokeShift 0.48s var(--ease-spring) !important;
+    }
+
+    /* Desktop hover enhancements (kept scoped to hover-capable devices) */
+    @media (hover: hover) {
+      body[data-anim="purun"] .dict-card:hover .card-icon-circle .icon-slot,
+      body[data-anim="purun"] .cat-pill:hover .icon-slot {
+        animation: icomoPurun 0.46s var(--ease-spring);
+      }
+      body:not([data-anim="off"]) .dict-card:hover .icomo-fill,
+      body:not([data-anim="off"]) .cat-pill:hover .icomo-fill {
+        transform: translate(2.6px, 2px);
+      }
+      body:not([data-anim="off"]) .dict-card:hover .icomo-stroke,
+      body:not([data-anim="off"]) .cat-pill:hover .icomo-stroke {
+        transform: translate(-1.5px, -1.2px);
+      }
     }
 
     /* Favorite Heart Burst */
     .heart-sparkles {
       opacity: 0;
-      transform-box: fill-box;
-      transform-origin: center;
+      transform-origin: 24px 24px;
     }
     body:not([data-anim="off"]) .icon-action-btn.just-faved .icon-slot {
-      animation: icomoPurun 0.45s var(--ease-spring);
+      animation: icomoPurun 0.48s var(--ease-spring);
     }
     body:not([data-anim="off"]) .icon-action-btn.just-faved .heart-sparkles {
-      animation: heartBurst 0.55s var(--ease-spring) forwards;
+      animation: heartBurst 0.58s var(--ease-spring) forwards;
     }
 
     /* AI Sparkle Loading & Checkmark Draw */
@@ -309,7 +417,7 @@
 
     /* Review Flip & Celebrate */
     body:not([data-anim="off"]) .flip-icon-circle.is-wiggling .icon-slot {
-      animation: icomoPurun 0.5s var(--ease-spring);
+      animation: icomoPurun 0.5s var(--ease-spring) !important;
     }
     body:not([data-anim="off"]) .review-empty-celebrate {
       animation: celebrateBounce 1.4s ease-in-out infinite;
@@ -377,21 +485,15 @@
       justify-content: center;
       padding: 6px;
       cursor: pointer;
+      touch-action: manipulation;
     }
 
-    /* Respect Reduced Motion & Off Mode */
+    /* Off Mode: cleanly stops all motion when chosen by user */
     body[data-anim="off"] *,
     body[data-anim="off"] *::before,
     body[data-anim="off"] *::after {
-      animation-duration: 0.001ms !important;
-      animation-iteration-count: 1 !important;
+      animation: none !important;
       transition-duration: 0.001ms !important;
-    }
-    @media (prefers-reduced-motion: reduce) {
-      .icon-slot, .icomo-fill, .icomo-stroke, .heart-sparkles, .check-draw-path {
-        animation: none !important;
-        transition: none !important;
-      }
     }
 
     /* ==========================================================================
@@ -694,6 +796,9 @@
       flex-direction: column;
       gap: 12px;
       cursor: pointer;
+      touch-action: manipulation;
+      -webkit-user-select: none;
+      user-select: none;
       transition: transform 0.24s var(--ease-spring), box-shadow 0.24s var(--ease-spring), border-color 0.2s;
       min-width: 0;
     }
@@ -2761,11 +2866,11 @@
         }
         empty.hidden = true;
 
-        grid.innerHTML = list.map(w => {
+        grid.innerHTML = list.map((w, idx) => {
           const cat = getCategoryMeta(w.category);
           const related = Array.isArray(w.relatedWords) ? w.relatedWords.slice(0, 3) : [];
           return `
-            <article class="dict-card" data-word-id="${escapeHtml(w.id)}">
+            <article class="dict-card" data-word-id="${escapeHtml(w.id)}" style="--card-i:${Math.min(idx, 10)};">
               <div class="card-head">
                 <div class="card-head-left">
                   <div class="card-icon-circle" style="${getCategoryBgStyle(cat)}">
@@ -2827,6 +2932,7 @@
         const iconCircle = document.getElementById('reviewIconCircle');
         iconCircle.setAttribute('style', getCategoryBgStyle(cat));
         document.getElementById('reviewIconSlot').innerHTML = getOffsetSvg(cat.icon, cat.color, 56);
+        triggerTapAnim(iconCircle, 'is-wiggling', 520);
         document.getElementById('reviewCatPill').textContent = cat.label;
         document.getElementById('reviewWord').textContent = w.word;
         document.getElementById('reviewFurigana').textContent = w.furigana || '';
@@ -2916,8 +3022,8 @@
         });
 
         const previewWrap = document.getElementById('animPreviewIcons');
-        previewWrap.innerHTML = CATEGORIES.slice(0, 4).map(cat => `
-          <div class="anim-preview-box" style="${getCategoryBgStyle(cat)}" title="${escapeHtml(cat.label)}の動きを確認">
+        previewWrap.innerHTML = CATEGORIES.slice(0, 4).map((cat, idx) => `
+          <div class="anim-preview-box" style="--card-i:${idx};${getCategoryBgStyle(cat)}" title="${escapeHtml(cat.label)}の動きを確認">
             <span class="icon-slot icon-24">${getOffsetSvg(cat.icon, cat.color, 24)}</span>
           </div>`).join('');
 
@@ -2980,6 +3086,7 @@
         document.getElementById('btnDetailMastered').textContent = w.mastered ? 'おぼえた済' : 'おぼえた';
         document.getElementById('btnDetailFav').textContent = w.favorite ? 'お気に入り済' : 'お気に入り';
         openModal('detailModal');
+        triggerTapAnim(document.getElementById('detailIconCircle'), 'is-tapped', 520);
       }
 
       function openWordForm(id, prefillWord, autoAi) {
@@ -3003,57 +3110,67 @@
       }
 
       /* ======================================================================
-         7. Gemini AI Meaning & Related Words Lookup
+         7. Animation Helper & Gemini AI Helpers
          ====================================================================== */
+      function triggerTapAnim(el, className, durationMs) {
+        if (!el || state.animMode === 'off') return;
+        const cls = className || 'is-tapped';
+        el.classList.remove(cls);
+        void el.offsetWidth;
+        el.classList.add(cls);
+        clearTimeout(el._tapAnimTimer);
+        el._tapAnimTimer = setTimeout(() => {
+          el.classList.remove(cls);
+        }, durationMs || 500);
+      }
+
       function getExistingWordListForPrompt(excludeWord) {
-        const ex = String(excludeWord || '').trim().toLowerCase();
+        const excludeLower = String(excludeWord || '').trim().toLowerCase();
         return state.words
-          .map(w => w.word)
-          .filter(word => word && word.toLowerCase() !== ex)
-          .slice(0, 60);
+          .map(w => String(w.word || '').trim())
+          .filter(w => w && w.toLowerCase() !== excludeLower)
+          .slice(0, 80);
       }
 
       function normalizeRelatedWords(list, excludeWord) {
         if (!Array.isArray(list)) return [];
-        const ex = String(excludeWord || '').trim().toLowerCase();
+        const excludeLower = String(excludeWord || '').trim().toLowerCase();
         const seen = new Set();
         const result = [];
         for (const item of list) {
-          const s = String(item || '').trim();
-          const key = s.toLowerCase();
-          if (!s || key === ex || seen.has(key)) continue;
+          const cleaned = String(item || '').trim();
+          const key = cleaned.toLowerCase();
+          if (!cleaned || key === excludeLower || seen.has(key)) continue;
           seen.add(key);
-          result.push(s);
+          result.push(cleaned);
           if (result.length >= 5) break;
         }
         return result;
       }
 
-      async function callGeminiJson(prompt, responseSchema) {
-        const userKey = (safeStorageGet(API_KEY_STORAGE) || '').trim();
-        const apiKey = userKey || '';
-        const endpoint = `https://generativelanguage.googleapis.com/v1beta/models/gemini-3-flash-preview:generateContent?key=${encodeURIComponent(apiKey)}`;
-
-        const payload = {
-          contents: [{ parts: [{ text: prompt }] }],
+      async function callGeminiJson(userPrompt, responseSchema) {
+        const apiKey = (safeStorageGet(API_KEY_STORAGE) || '').trim();
+        const url = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash-preview-09-2025:generateContent?key=${encodeURIComponent(apiKey)}`;
+        const body = {
+          contents: [{ parts: [{ text: userPrompt }] }],
           generationConfig: {
             responseMimeType: 'application/json',
             responseSchema: responseSchema
           }
         };
 
-        let lastErr;
+        let lastErr = null;
         for (let attempt = 0; attempt < 3; attempt++) {
           try {
-            const res = await fetch(endpoint, {
+            const res = await fetch(url, {
               method: 'POST',
               headers: { 'Content-Type': 'application/json' },
-              body: JSON.stringify(payload)
+              body: JSON.stringify(body)
             });
             if (!res.ok) throw new Error('HTTP ' + res.status);
             const json = await res.json();
             const rawText = (json && json.candidates && json.candidates[0] && json.candidates[0].content && json.candidates[0].content.parts && json.candidates[0].content.parts[0] && json.candidates[0].content.parts[0].text) || '';
-            const cleaned = rawText.replace(/^```json\s*/i, '').replace(/```$/i, '').trim();
+            const cleaned = rawText.replace(/^`{3}json\s*/i, '').replace(/`{3}$/i, '').trim();
             return JSON.parse(cleaned);
           } catch (err) {
             lastErr = err;
@@ -3245,16 +3362,23 @@ ${existingBlock}ルール:
       }
 
       /* ======================================================================
-         8. Event Bindings
+         8. Event Bindings (Mobile Touch-First)
          ====================================================================== */
       function bindEvents() {
+        // Mobile Touch-First Instant Feedback on Cards, Pills & Icons
+        document.addEventListener('pointerdown', e => {
+          if (state.animMode === 'off') return;
+          const target = e.target.closest('.dict-card, .cat-pill, .anim-preview-box, .quick-word-row, #detailIconCircle');
+          if (target) {
+            triggerTapAnim(target, 'is-tapped', 500);
+          }
+        }, { passive: true });
+
         // Brand Logo Tap Bounce
         const brandMark = document.getElementById('brandMark');
         if (brandMark) {
           brandMark.addEventListener('click', () => {
-            brandMark.classList.remove('is-bouncing');
-            void brandMark.offsetWidth;
-            brandMark.classList.add('is-bouncing');
+            triggerTapAnim(brandMark, 'is-bouncing', 500);
           });
         }
 
@@ -3262,7 +3386,11 @@ ${existingBlock}ルール:
         document.querySelectorAll('[data-nav]').forEach(btn => {
           btn.addEventListener('click', () => switchView(btn.dataset.nav));
         });
-        document.getElementById('navAddBtn').addEventListener('click', () => openWordForm(null));
+        const navAddBtn = document.getElementById('navAddBtn');
+        navAddBtn.addEventListener('click', () => {
+          triggerTapAnim(navAddBtn, 'is-spinning', 440);
+          openWordForm(null);
+        });
 
         // Search
         const searchInput = document.getElementById('searchInput');
@@ -3499,10 +3627,7 @@ ${existingBlock}ルール:
         document.getElementById('animPreviewIcons').addEventListener('click', e => {
           const box = e.target.closest('.anim-preview-box');
           if (!box) return;
-          const slot = box.querySelector('.icon-slot');
-          slot.style.animation = 'none';
-          void slot.offsetWidth;
-          slot.style.animation = 'icomoPurun 0.48s var(--ease-spring)';
+          triggerTapAnim(box, 'is-tapped', 500);
         });
 
         // Settings: API Key & Data Backup
