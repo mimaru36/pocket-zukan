@@ -1503,6 +1503,18 @@
       color: var(--c-yellow);
     }
 
+    .nav-item .icomo-fill {
+      transition: opacity 0.2s, transform 0.34s var(--ease-spring);
+    }
+
+    .nav-item:not(.active) .icomo-fill {
+      opacity: 0.72;
+    }
+
+    .nav-item.active .icomo-fill {
+      opacity: 1;
+    }
+
     .nav-item.active::after {
       content: '';
       position: absolute;
@@ -2887,11 +2899,11 @@
           case 'pinMap':
             return `<svg width="${safeSize}" height="${safeSize}" viewBox="0 0 48 48" fill="none" aria-hidden="true">
               <g class="icomo-fill">
-                <path d="M27 9C19.82 9 14 14.82 14 22C14 31.2 27 43 27 43C27 43 40 31.2 40 22C40 14.82 34.18 9 27 9Z" fill="#5CC3A0"/>
+                <path d="M27 17A6 6 0 0 1 27 29A6 6 0 0 1 27 17ZM24.37 41.74L14.88 30A14 14 0 1 1 39.12 30L29.63 41.74A3.39 3.39 0 0 1 24.37 41.74Z" fill="#5CC3A0"/>
               </g>
               <g class="icomo-stroke">
-                <path d="M24 6C16.82 6 11 11.82 11 19C11 28.2 24 40 24 40C24 40 37 28.2 37 19C37 11.82 31.18 6 24 6Z" fill="none" stroke="#222222" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
-                <circle cx="24" cy="19" r="5" fill="#222222"/>
+                <path d="M21.37 38.74L11.88 27A14 14 0 1 1 36.12 27L26.63 38.74A3.39 3.39 0 0 1 21.37 38.74Z" fill="none" stroke="#222222" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+                <path d="M24 14A6 6 0 0 1 24 26A6 6 0 0 1 24 14Z" fill="none" stroke="#222222" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
               </g>
             </svg>`;
           case 'pinLink':
@@ -2906,13 +2918,12 @@
           case 'photo':
             return `<svg width="${safeSize}" height="${safeSize}" viewBox="0 0 48 48" fill="none" aria-hidden="true">
               <g class="icomo-fill">
-                <rect x="10" y="13" width="34" height="28" rx="6" fill="#FED77C"/>
-                <circle cx="33" cy="22" r="4.5" fill="#FE86C6"/>
+                <path d="M13 11L41 11A4 4 0 0 1 45 15L45 39A4 4 0 0 1 41 43L13 43A4 4 0 0 1 9 39L9 15A4 4 0 0 1 13 11Z" fill="#FEE29F"/>
               </g>
               <g class="icomo-stroke">
-                <rect x="6" y="10" width="34" height="28" rx="6" fill="none" stroke="#222222" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
-                <path d="M8 33L17 23L24 30L30 24L39 33" fill="none" stroke="#222222" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
-                <circle cx="30" cy="19" r="2.8" fill="#222222"/>
+                <path d="M10 8L38 8A4 4 0 0 1 42 12L42 36A4 4 0 0 1 38 40L10 40A4 4 0 0 1 6 36L6 12A4 4 0 0 1 10 8Z" fill="none" stroke="#222222" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+                <path d="M12.6 33.25L19.16 25.05A1.2 1.2 0 0 1 20.95 24.95L25.15 29.15A1.2 1.2 0 0 0 26.85 29.15L29.07 26.93A1.14 1.14 0 0 1 30.79 27.05L35.42 33.22A0.49 0.49 0 0 1 35.03 34L12.95 34A0.46 0.46 0 0 1 12.6 33.25Z" fill="#222222"/>
+                <path d="M16 15A3 3 0 0 1 16 21A3 3 0 0 1 16 15Z" fill="#222222"/>
               </g>
             </svg>`;
           case 'external':
@@ -2930,19 +2941,25 @@
               <path d="M8 3v18M12 8h4M12 12h3" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
             </svg>`;
           case 'navPins':
-            return `<svg width="${safeSize}" height="${safeSize}" viewBox="0 0 24 24" fill="none" aria-hidden="true">
-              <path d="M12 21s-6.5-5.6-6.5-11a6.5 6.5 0 1 1 13 0c0 5.4-6.5 11-6.5 11Z" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/>
-              <circle cx="12" cy="10" r="2.3" stroke="currentColor" stroke-width="2"/>
+            return `<svg width="${safeSize}" height="${safeSize}" viewBox="0 0 48 48" fill="none" aria-hidden="true">
+              <g class="icomo-stroke">
+                <path d="M18.34 29.66L7.03 40.97" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+                <path d="M31.07 14.1L33.9 16.93A4 4 0 0 1 33.9 22.59L29.19 27.3A4 4 0 0 0 28.05 29.56L27.29 34.94A1.62 1.62 0 0 1 24.54 35.85L12.15 23.46A1.62 1.62 0 0 1 13.06 20.71L18.44 19.95A4 4 0 0 0 20.7 18.81L25.41 14.1A4 4 0 0 1 31.07 14.1Z" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+                <path d="M30.51 5.05L42.95 17.49A1.2 1.2 0 0 1 42.95 19.19L40.4 21.74A1.2 1.2 0 0 1 38.71 21.74L26.26 9.29A1.2 1.2 0 0 1 26.26 7.6L28.81 5.05A1.2 1.2 0 0 1 30.51 5.05Z" fill="currentColor"/>
+              </g>
             </svg>`;
           case 'navAdd':
             return `<svg width="${safeSize}" height="${safeSize}" viewBox="0 0 24 24" fill="none" aria-hidden="true">
               <path d="M12 5v14M5 12h14" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/>
             </svg>`;
           case 'navAlbum':
-            return `<svg width="${safeSize}" height="${safeSize}" viewBox="0 0 24 24" fill="none" aria-hidden="true">
-              <rect x="3.5" y="4.5" width="17" height="15" rx="2.8" stroke="currentColor" stroke-width="2"/>
-              <path d="M4.5 16.5l4.5-4.5 3.5 3.5 3-3 4 4" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
-              <circle cx="15.5" cy="9" r="1.4" fill="currentColor"/>
+            return `<svg width="${safeSize}" height="${safeSize}" viewBox="0 0 48 48" fill="none" aria-hidden="true">
+              <g class="icomo-stroke">
+                <path d="M6 14L6 40A2 2 0 0 0 8 42L34 42" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+                <path d="M18 6L38 6A4 4 0 0 1 42 10L42 30A4 4 0 0 1 38 34L18 34A4 4 0 0 1 14 30L14 10A4 4 0 0 1 18 6Z" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+                <path d="M20.63 27.37L27.15 20.85A1.2 1.2 0 0 1 28.85 20.85L35.37 27.37A0.37 0.37 0 0 1 35.1 28L20.9 28A0.37 0.37 0 0 1 20.63 27.37Z" fill="currentColor"/>
+                <path d="M22 11A3 3 0 0 1 22 17A3 3 0 0 1 22 11Z" fill="currentColor"/>
+              </g>
             </svg>`;
           case 'navSettings':
             return `<svg width="${safeSize}" height="${safeSize}" viewBox="0 0 24 24" fill="none" aria-hidden="true">
