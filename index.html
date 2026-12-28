@@ -304,28 +304,32 @@
     }
 
     /* Staggered card entrance on mobile & desktop */
-    body:not([data-anim="off"]) .dict-card {
+    body:not([data-anim="off"]) .dict-card,
+    body:not([data-anim="off"]) .pin-card,
+    body:not([data-anim="off"]) .album-card {
       animation: cardFadeUp 0.38s var(--ease-spring) backwards;
       animation-delay: calc(var(--card-i, 0) * 45ms);
     }
 
     /* Mode: purun (Mobile-first staggered idle bounce + lively tap response) */
     body[data-anim="purun"] .dict-card .card-icon-circle .icon-slot,
+    body[data-anim="purun"] .pin-card .card-icon-circle .icon-slot,
     body[data-anim="purun"] .anim-preview-box .icon-slot {
       animation: icomoPurunIdle 4.2s var(--ease-spring) infinite;
       animation-delay: calc(var(--card-i, 0) * 0.45s);
     }
     body[data-anim="purun"] .dict-card .icomo-fill,
+    body[data-anim="purun"] .pin-card .icomo-fill,
     body[data-anim="purun"] .anim-preview-box .icomo-fill {
       animation: icomoFillIdlePulse 4.2s var(--ease-spring) infinite;
       animation-delay: calc(var(--card-i, 0) * 0.45s);
     }
     body[data-anim="purun"] .dict-card .icomo-stroke,
+    body[data-anim="purun"] .pin-card .icomo-stroke,
     body[data-anim="purun"] .anim-preview-box .icomo-stroke {
       animation: icomoStrokeIdlePulse 4.2s var(--ease-spring) infinite;
       animation-delay: calc(var(--card-i, 0) * 0.45s);
     }
-    body[data-anim="purun"] .flip-icon-circle .icon-slot,
     body[data-anim="purun"] .detail-hero .card-icon-circle .icon-slot {
       animation: icomoPurunIdle 3.6s var(--ease-spring) infinite;
     }
@@ -335,7 +339,6 @@
 
     /* Mode: yurayura (continuous gentle floating & rocking) */
     body[data-anim="yurayura"] .card-icon-circle .icon-slot,
-    body[data-anim="yurayura"] .flip-icon-circle .icon-slot,
     body[data-anim="yurayura"] .anim-preview-box .icon-slot,
     body[data-anim="yurayura"] .cat-pill.active .icon-slot {
       animation: icomoBreathe 3s ease-in-out infinite;
@@ -348,14 +351,12 @@
 
     /* Mode: slide (continuous risograph print-shift loop visible on mobile!) */
     body[data-anim="slide"] .card-icon-circle .icomo-fill,
-    body[data-anim="slide"] .flip-icon-circle .icomo-fill,
     body[data-anim="slide"] .anim-preview-box .icomo-fill,
     body[data-anim="slide"] .cat-pill.active .icomo-fill {
       animation: icomoFillSlideLoop 2.8s var(--ease-spring) infinite;
       animation-delay: calc(var(--card-i, 0) * 0.32s);
     }
     body[data-anim="slide"] .card-icon-circle .icomo-stroke,
-    body[data-anim="slide"] .flip-icon-circle .icomo-stroke,
     body[data-anim="slide"] .anim-preview-box .icomo-stroke,
     body[data-anim="slide"] .cat-pill.active .icomo-stroke {
       animation: icomoStrokeSlideLoop 2.8s var(--ease-spring) infinite;
@@ -364,7 +365,8 @@
 
     /* Instant Mobile Touch / Tap Feedback (.is-tapped class works on touchscreens) */
     body:not([data-anim="off"]) .is-tapped .icon-slot,
-    body:not([data-anim="off"]) .dict-card.is-tapped .card-icon-circle .icon-slot {
+    body:not([data-anim="off"]) .dict-card.is-tapped .card-icon-circle .icon-slot,
+    body:not([data-anim="off"]) .pin-card.is-tapped .card-icon-circle .icon-slot {
       animation: icomoPurun 0.46s var(--ease-spring) !important;
     }
     body:not([data-anim="off"]) .is-tapped .icomo-fill {
@@ -377,14 +379,17 @@
     /* Desktop hover enhancements (kept scoped to hover-capable devices) */
     @media (hover: hover) {
       body[data-anim="purun"] .dict-card:hover .card-icon-circle .icon-slot,
+      body[data-anim="purun"] .pin-card:hover .card-icon-circle .icon-slot,
       body[data-anim="purun"] .cat-pill:hover .icon-slot {
         animation: icomoPurun 0.46s var(--ease-spring);
       }
       body:not([data-anim="off"]) .dict-card:hover .icomo-fill,
+      body:not([data-anim="off"]) .pin-card:hover .icomo-fill,
       body:not([data-anim="off"]) .cat-pill:hover .icomo-fill {
         transform: translate(2.6px, 2px);
       }
       body:not([data-anim="off"]) .dict-card:hover .icomo-stroke,
+      body:not([data-anim="off"]) .pin-card:hover .icomo-stroke,
       body:not([data-anim="off"]) .cat-pill:hover .icomo-stroke {
         transform: translate(-1.5px, -1.2px);
       }
@@ -497,30 +502,25 @@
     }
 
     /* ==========================================================================
-       3. Layout Container & Compact Header
+       3. Layout, Header & View Containers
        ========================================================================== */
     .app-container {
       width: 100%;
-      max-width: 820px;
+      max-width: 780px;
       margin: 0 auto;
-      padding: 0 18px;
-    }
-
-    @media (min-width: 640px) {
-      .app-container {
-        padding: 0 28px;
-      }
+      padding: 0 16px;
     }
 
     .site-header {
       position: sticky;
       top: 0;
       z-index: 30;
-      background: rgba(250, 249, 245, 0.92);
+      background: rgba(250, 249, 245, 0.88);
       backdrop-filter: blur(12px);
       -webkit-backdrop-filter: blur(12px);
-      border-bottom: 1px solid rgba(239, 236, 228, 0.85);
-      padding: 14px 0;
+      border-bottom: 1px solid var(--border-soft);
+      padding: 12px 0;
+      margin-bottom: 16px;
     }
 
     .header-inner {
@@ -533,147 +533,135 @@
     .brand {
       display: flex;
       align-items: center;
-      gap: 11px;
+      gap: 10px;
       min-width: 0;
     }
 
     .brand-mark {
-      width: 36px;
-      height: 36px;
-      flex-shrink: 0;
-      border-radius: 11px;
+      width: 40px;
+      height: 40px;
+      border-radius: 13px;
       background: var(--bg-surface);
       border: 1px solid var(--border-soft);
-      box-shadow: 0 3px 10px rgba(43, 45, 52, 0.04);
+      box-shadow: var(--shadow-card);
       display: flex;
       align-items: center;
       justify-content: center;
-      padding: 5px;
       cursor: pointer;
+      touch-action: manipulation;
+      flex-shrink: 0;
     }
 
     .brand-text {
       display: flex;
       flex-direction: column;
-      gap: 1px;
+      line-height: 1.15;
     }
 
     .brand-title {
       font-family: var(--font-display);
-      font-size: 1.18rem;
+      font-size: 1.06rem;
       font-weight: 700;
-      letter-spacing: 0.03em;
-      line-height: 1.2;
       color: var(--ink);
+      letter-spacing: 0.02em;
     }
 
     .brand-subtitle {
       font-family: var(--font-display);
-      font-size: 0.62rem;
+      font-size: 0.64rem;
       font-weight: 700;
-      letter-spacing: 0.16em;
       color: var(--ink-light);
-      line-height: 1.2;
+      letter-spacing: 0.1em;
     }
 
     .word-count-pill {
       font-family: var(--font-display);
-      font-size: 0.8rem;
+      font-size: 0.78rem;
       font-weight: 700;
       color: var(--ink);
       background: var(--bg-surface);
       border: 1px solid var(--border-soft);
+      padding: 5px 12px;
       border-radius: var(--radius-pill);
-      padding: 5px 13px;
-      box-shadow: 0 2px 8px rgba(43, 45, 52, 0.03);
-      white-space: nowrap;
+      box-shadow: var(--shadow-card);
+      flex-shrink: 0;
     }
 
-    /* Views */
     .view-section {
       display: none;
-      padding-top: 20px;
-      animation: fadeSlideIn 0.26s var(--ease-spring);
     }
 
     .view-section.active {
       display: block;
+      animation: viewFadeIn 0.24s var(--ease-spring);
     }
 
-    @keyframes fadeSlideIn {
+    @keyframes viewFadeIn {
       from { opacity: 0; transform: translateY(6px); }
       to { opacity: 1; transform: translateY(0); }
     }
 
     /* ==========================================================================
-       4. Home View: Search, Category Pills, Sort & Clean Dictionary Cards
+       4. Home View ("図鑑") — Search, Categories, Sort & 2-Column Cards
        ========================================================================== */
     .search-box {
-      position: relative;
-      width: 100%;
-      margin-bottom: 14px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      background: var(--bg-surface);
+      border: 1px solid var(--border-soft);
+      border-radius: var(--radius-pill);
+      padding: 6px 12px 6px 14px;
+      box-shadow: var(--shadow-card);
+      margin-bottom: 12px;
+      transition: border-color 0.2s, box-shadow 0.2s;
     }
 
-    .search-icon-wrap {
-      position: absolute;
-      left: 16px;
-      top: 50%;
-      transform: translateY(-50%);
-      pointer-events: none;
+    .search-box:focus-within {
+      border-color: var(--ink);
+      box-shadow: var(--shadow-hover);
     }
 
     .search-input {
-      width: 100%;
-      height: 48px;
-      padding: 0 44px 0 46px;
-      border-radius: var(--radius-pill);
-      border: 1px solid var(--border-soft);
-      background: var(--bg-surface);
-      box-shadow: var(--shadow-card);
-      font-size: 0.93rem;
+      flex: 1;
+      min-width: 0;
+      border: none;
+      background: transparent;
+      font-size: 0.92rem;
+      padding: 6px 0;
       color: var(--ink);
-      transition: border-color 0.2s, box-shadow 0.2s;
+    }
+
+    .search-input:focus {
+      outline: none;
     }
 
     .search-input::placeholder {
       color: var(--ink-light);
     }
 
-    .search-input:focus {
-      border-color: var(--ink);
-      box-shadow: 0 6px 20px rgba(43, 45, 52, 0.07);
-      outline: none;
-    }
-
     .search-clear-btn {
-      position: absolute;
-      right: 8px;
-      top: 50%;
-      transform: translateY(-50%);
-      width: 34px;
-      height: 34px;
+      width: 28px;
+      height: 28px;
       border-radius: 50%;
+      background: var(--bg-subtle);
       display: none;
       align-items: center;
       justify-content: center;
-      transition: background-color 0.15s;
+      flex-shrink: 0;
     }
 
     .search-clear-btn.visible {
-      display: flex;
+      display: inline-flex;
     }
 
-    .search-clear-btn:hover {
-      background: var(--bg-subtle);
-    }
-
-    /* Category Pills */
     .category-bar {
       display: flex;
       align-items: center;
       gap: 8px;
       overflow-x: auto;
-      padding: 2px 2px 10px;
+      padding: 2px 2px 8px;
+      margin: 0 -2px 8px;
       scrollbar-width: none;
       -ms-overflow-style: none;
     }
@@ -686,34 +674,32 @@
       display: inline-flex;
       align-items: center;
       gap: 6px;
-      min-height: 38px;
-      padding: 6px 14px;
+      padding: 7px 12px;
       border-radius: var(--radius-pill);
       background: var(--bg-surface);
       border: 1px solid var(--border-soft);
+      box-shadow: 0 2px 8px rgba(43, 45, 52, 0.03);
       font-family: var(--font-display);
-      font-size: 0.83rem;
+      font-size: 0.8rem;
       font-weight: 700;
       color: var(--ink-muted);
       white-space: nowrap;
       flex-shrink: 0;
-      transition: transform 0.2s var(--ease-spring), background-color 0.2s, color 0.2s, border-color 0.2s;
+      touch-action: manipulation;
+      transition: background-color 0.18s, color 0.18s, border-color 0.18s, transform 0.18s var(--ease-spring);
     }
 
-    .cat-pill:hover {
-      color: var(--ink);
-      border-color: var(--border-strong);
-      transform: translateY(-1px);
+    .cat-pill:active {
+      transform: scale(0.95);
     }
 
     .cat-pill.active {
       background: var(--ink);
       color: #FFFFFF;
       border-color: var(--ink);
-      box-shadow: 0 4px 12px rgba(43, 45, 52, 0.14);
     }
 
-    .cat-pill .pill-num {
+    .pill-num {
       font-size: 0.72rem;
       padding: 1px 6px;
       border-radius: var(--radius-pill);
@@ -722,57 +708,51 @@
     }
 
     .cat-pill.active .pill-num {
-      background: rgba(255, 255, 255, 0.2);
+      background: rgba(255, 255, 255, 0.18);
       color: #FFFFFF;
     }
 
-    /* Sort Bar */
     .sort-bar {
       display: flex;
       align-items: center;
       justify-content: space-between;
       gap: 10px;
-      margin: 4px 0 14px;
+      margin-bottom: 12px;
       flex-wrap: wrap;
     }
 
     .result-meta {
-      font-size: 0.8rem;
-      color: var(--ink-muted);
       font-family: var(--font-display);
+      font-size: 0.8rem;
+      font-weight: 700;
+      color: var(--ink-muted);
     }
 
     .sort-pills {
       display: inline-flex;
-      gap: 6px;
-      flex-wrap: wrap;
+      align-items: center;
+      gap: 4px;
+      background: var(--bg-subtle);
+      padding: 3px;
+      border-radius: var(--radius-pill);
     }
 
     .sort-pill {
       font-family: var(--font-display);
-      font-size: 0.76rem;
+      font-size: 0.74rem;
       font-weight: 700;
-      padding: 5px 11px;
-      border-radius: var(--radius-pill);
       color: var(--ink-muted);
-      background: transparent;
-      border: 1px solid transparent;
-      transition: all 0.18s;
-    }
-
-    .sort-pill:hover {
-      color: var(--ink);
-      background: var(--bg-subtle);
+      padding: 4px 10px;
+      border-radius: var(--radius-pill);
+      transition: background-color 0.16s, color 0.16s;
     }
 
     .sort-pill.active {
-      color: var(--ink);
       background: var(--bg-surface);
-      border-color: var(--border-strong);
-      box-shadow: 0 2px 6px rgba(43, 45, 52, 0.04);
+      color: var(--ink);
+      box-shadow: 0 2px 6px rgba(43, 45, 52, 0.08);
     }
 
-    /* Dictionary Card Grid (2-Column Mobile-First) */
     .cards-grid {
       display: grid;
       grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -781,7 +761,6 @@
 
     @media (min-width: 640px) {
       .cards-grid {
-        grid-template-columns: repeat(2, minmax(0, 1fr));
         gap: 16px;
       }
     }
@@ -825,91 +804,24 @@
       display: flex;
       align-items: center;
       justify-content: space-between;
+      gap: 8px;
+    }
+
+    .card-head-left,
+    .card-head-right {
+      display: flex;
+      align-items: center;
       gap: 6px;
     }
 
-    .card-head-left {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-      min-width: 0;
-    }
-
     .card-icon-circle {
-      width: 36px;
-      height: 36px;
+      width: 38px;
+      height: 38px;
       border-radius: 50%;
       display: flex;
       align-items: center;
       justify-content: center;
       flex-shrink: 0;
-      padding: 6px;
-    }
-
-    @media (min-width: 640px) {
-      .card-icon-circle {
-        width: 42px;
-        height: 42px;
-        padding: 7px;
-      }
-    }
-
-    .card-meta-badges {
-      display: flex;
-      align-items: center;
-      flex-wrap: wrap;
-      gap: 5px;
-      min-width: 0;
-    }
-
-    .cat-label-pill {
-      font-family: var(--font-display);
-      font-size: 0.68rem;
-      font-weight: 700;
-      color: var(--ink-muted);
-      background: var(--bg-subtle);
-      padding: 2px 8px;
-      border-radius: var(--radius-pill);
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
-      max-width: 100%;
-    }
-
-    @media (min-width: 640px) {
-      .cat-label-pill {
-        font-size: 0.72rem;
-        padding: 3px 10px;
-      }
-    }
-
-    .card-head-right {
-      display: flex;
-      align-items: center;
-      gap: 4px;
-      flex-shrink: 0;
-    }
-
-    .mastered-badge {
-      display: inline-flex;
-      align-items: center;
-      gap: 3px;
-      font-family: var(--font-display);
-      font-size: 0.66rem;
-      font-weight: 700;
-      color: var(--ink);
-      background: var(--tint-yellow);
-      border: 1px solid rgba(43, 45, 52, 0.08);
-      padding: 2px 7px;
-      border-radius: var(--radius-pill);
-      white-space: nowrap;
-    }
-
-    @media (min-width: 640px) {
-      .mastered-badge {
-        font-size: 0.7rem;
-        padding: 2px 8px;
-      }
     }
 
     .icon-action-btn {
@@ -919,19 +831,49 @@
       display: inline-flex;
       align-items: center;
       justify-content: center;
-      transition: background-color 0.15s, transform 0.2s var(--ease-spring);
-    }
-
-    @media (min-width: 640px) {
-      .icon-action-btn {
-        width: 34px;
-        height: 34px;
-      }
+      color: var(--ink-muted);
+      transition: background-color 0.16s, transform 0.18s var(--ease-spring);
     }
 
     .icon-action-btn:hover {
       background: var(--bg-subtle);
-      transform: scale(1.08);
+    }
+
+    .icon-action-btn:active {
+      transform: scale(0.88);
+    }
+
+    .card-meta-badges {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 5px;
+    }
+
+    .cat-label-pill {
+      display: inline-flex;
+      align-items: center;
+      font-family: var(--font-display);
+      font-size: 0.68rem;
+      font-weight: 700;
+      color: var(--ink-muted);
+      background: var(--bg-subtle);
+      padding: 2px 8px;
+      border-radius: var(--radius-pill);
+      white-space: nowrap;
+    }
+
+    .mastered-badge {
+      display: inline-flex;
+      align-items: center;
+      font-family: var(--font-display);
+      font-size: 0.66rem;
+      font-weight: 700;
+      color: #8A5A00;
+      background: var(--tint-yellow);
+      padding: 2px 7px;
+      border-radius: var(--radius-pill);
+      white-space: nowrap;
     }
 
     .card-body {
@@ -947,34 +889,23 @@
       font-weight: 700;
       color: var(--ink);
       line-height: 1.32;
-      overflow-wrap: anywhere;
+      word-break: break-word;
     }
 
     @media (min-width: 640px) {
       .card-word {
-        font-size: 1.16rem;
-        line-height: 1.35;
+        font-size: 1.12rem;
       }
     }
 
     .card-furigana {
       font-size: 0.72rem;
-      color: var(--ink-light);
+      color: var(--ink-muted);
       line-height: 1.3;
-      overflow-wrap: anywhere;
-    }
-
-    @media (min-width: 640px) {
-      .card-furigana {
-        font-size: 0.78rem;
-      }
+      word-break: break-word;
     }
 
     .card-foot {
-      display: flex;
-      align-items: center;
-      justify-content: flex-start;
-      gap: 6px;
       margin-top: auto;
       padding-top: 8px;
       border-top: 1px solid var(--border-soft);
@@ -984,286 +915,414 @@
       display: flex;
       flex-wrap: wrap;
       gap: 4px;
-      min-width: 0;
     }
 
     .mini-tag {
-      font-size: 0.67rem;
+      font-family: var(--font-display);
+      font-size: 0.68rem;
+      font-weight: 700;
       color: var(--ink-muted);
       background: var(--bg-page);
       border: 1px solid var(--border-soft);
       padding: 2px 7px;
       border-radius: var(--radius-pill);
-      white-space: nowrap;
       max-width: 100%;
       overflow: hidden;
       text-overflow: ellipsis;
-    }
-
-    @media (min-width: 640px) {
-      .mini-tags {
-        gap: 5px;
-      }
-      .mini-tag {
-        font-size: 0.72rem;
-        padding: 2px 9px;
-      }
+      white-space: nowrap;
     }
 
     .card-date {
-      font-size: 0.72rem;
+      font-size: 0.76rem;
       color: var(--ink-light);
-      white-space: nowrap;
-      flex-shrink: 0;
     }
 
-    /* Empty State */
     .empty-state {
-      text-align: center;
-      padding: 56px 24px;
       background: var(--bg-surface);
       border: 1px dashed var(--border-strong);
-      border-radius: var(--radius-modal);
+      border-radius: var(--radius-card);
+      padding: 36px 20px;
+      text-align: center;
       display: flex;
       flex-direction: column;
       align-items: center;
-      gap: 12px;
+      gap: 10px;
+      margin-top: 12px;
     }
 
     .empty-state h3 {
       font-family: var(--font-display);
-      font-size: 1.05rem;
+      font-size: 1rem;
+      font-weight: 700;
       color: var(--ink);
     }
 
     .empty-state p {
-      font-size: 0.86rem;
+      font-size: 0.84rem;
       color: var(--ink-muted);
-      max-width: 320px;
+      max-width: 340px;
+      line-height: 1.6;
     }
 
     /* ==========================================================================
-       5. Flashcard Review View ("めくる")
+       5. Pins View ("ピン") — URL & Map Bookmarks
        ========================================================================== */
-    .review-header {
+    .pin-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 10px;
+    }
+
+    @media (min-width: 640px) {
+      .pin-grid {
+        gap: 16px;
+      }
+    }
+
+    .pin-card {
+      background: var(--bg-surface);
+      border: 1px solid var(--border-soft);
+      border-radius: 18px;
+      box-shadow: var(--shadow-card);
+      padding: 13px 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      cursor: pointer;
+      touch-action: manipulation;
+      -webkit-user-select: none;
+      user-select: none;
+      transition: transform 0.24s var(--ease-spring), box-shadow 0.24s var(--ease-spring), border-color 0.2s;
+      min-width: 0;
+    }
+
+    @media (min-width: 640px) {
+      .pin-card {
+        border-radius: var(--radius-card);
+        padding: 16px 18px;
+        gap: 10px;
+      }
+    }
+
+    .pin-card:hover {
+      transform: translateY(-3px);
+      box-shadow: var(--shadow-hover);
+      border-color: var(--border-strong);
+    }
+
+    .pin-card:active {
+      transform: scale(0.985);
+    }
+
+    .pin-type-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      font-family: var(--font-display);
+      font-size: 0.68rem;
+      font-weight: 700;
+      padding: 2px 8px;
+      border-radius: var(--radius-pill);
+      white-space: nowrap;
+    }
+
+    .pin-type-pill.is-map {
+      background: #E7F6F0;
+      color: #1F6F54;
+    }
+
+    .pin-type-pill.is-web {
+      background: #EAF5FC;
+      color: #215D85;
+    }
+
+    .pin-sub-line {
+      font-size: 0.72rem;
+      color: var(--ink-muted);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .pin-memo-preview {
+      font-size: 0.74rem;
+      color: var(--ink-muted);
+      line-height: 1.45;
+      display: -webkit-box;
+      -webkit-line-clamp: 2;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+    }
+
+    .pin-card-actions {
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 12px;
-      margin-bottom: 18px;
-      flex-wrap: wrap;
-    }
-
-    .review-filter-group {
-      display: inline-flex;
       gap: 6px;
-      background: var(--bg-subtle);
-      padding: 4px;
-      border-radius: var(--radius-pill);
-    }
-
-    .review-filter-btn {
-      font-family: var(--font-display);
-      font-size: 0.8rem;
-      font-weight: 700;
-      padding: 6px 14px;
-      border-radius: var(--radius-pill);
-      color: var(--ink-muted);
-      transition: all 0.2s;
-    }
-
-    .review-filter-btn.active {
-      background: var(--bg-surface);
-      color: var(--ink);
-      box-shadow: 0 2px 8px rgba(43, 45, 52, 0.06);
-    }
-
-    .review-counter {
-      font-family: var(--font-display);
-      font-size: 0.88rem;
-      font-weight: 700;
-      color: var(--ink-muted);
-      background: var(--bg-surface);
-      border: 1px solid var(--border-soft);
-      padding: 5px 14px;
-      border-radius: var(--radius-pill);
-    }
-
-    .flip-stage {
-      max-width: 480px;
-      margin: 0 auto;
-    }
-
-    .flip-scene {
-      width: 100%;
-      perspective: 1200px;
-      cursor: pointer;
-    }
-
-    .flip-card {
-      position: relative;
-      width: 100%;
-      min-height: 360px;
-      transform-style: preserve-3d;
-      transition: transform 0.58s var(--ease-spring);
-    }
-
-    .flip-card.is-flipped {
-      transform: rotateY(180deg);
-    }
-
-    .flip-face {
-      position: absolute;
-      inset: 0;
-      backface-visibility: hidden;
-      -webkit-backface-visibility: hidden;
-      background: var(--bg-surface);
-      border: 1px solid var(--border-soft);
-      border-radius: 26px;
-      box-shadow: 0 14px 36px rgba(43, 45, 52, 0.06);
-      padding: 28px 24px;
-      display: flex;
-      flex-direction: column;
-    }
-
-    .flip-face-back {
-      transform: rotateY(180deg);
-      overflow-y: auto;
-    }
-
-    .flip-front-content {
-      flex: 1;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      text-align: center;
-      gap: 14px;
-    }
-
-    .flip-icon-circle {
-      width: 88px;
-      height: 88px;
-      border-radius: 50%;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      padding: 16px;
-    }
-
-    .flip-word {
-      font-family: var(--font-display);
-      font-size: 1.65rem;
-      font-weight: 700;
-      color: var(--ink);
-      line-height: 1.3;
-    }
-
-    .flip-furigana {
-      font-size: 0.88rem;
-      color: var(--ink-muted);
-    }
-
-    .flip-hint {
-      font-family: var(--font-display);
-      font-size: 0.78rem;
-      color: var(--ink-light);
-      text-align: center;
       margin-top: auto;
-      padding-top: 10px;
+      padding-top: 8px;
+      border-top: 1px solid var(--border-soft);
     }
 
-    .flip-back-label {
+    .pin-open-link {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
       font-family: var(--font-display);
-      font-size: 0.74rem;
+      font-size: 0.72rem;
       font-weight: 700;
-      color: var(--ink-light);
-      margin-bottom: 4px;
-    }
-
-    .flip-back-meaning {
-      font-size: 1rem;
       color: var(--ink);
-      line-height: 1.7;
-      margin-bottom: 16px;
+      background: var(--bg-subtle);
+      padding: 5px 10px;
+      border-radius: var(--radius-pill);
+      text-decoration: none;
+      transition: background-color 0.16s, transform 0.18s var(--ease-spring);
     }
 
-    .flip-back-memo {
-      font-size: 0.88rem;
-      color: var(--ink-muted);
-      background: var(--bg-page);
-      border: 1px solid var(--border-soft);
-      border-radius: 14px;
-      padding: 12px 14px;
-      line-height: 1.65;
-      margin-bottom: 16px;
+    .pin-open-link:hover {
+      background: var(--c-blue);
+      transform: translateY(-1px);
     }
 
-    .review-actions {
+    .pin-type-toggle {
       display: grid;
       grid-template-columns: 1fr 1fr;
-      gap: 12px;
-      margin-top: 18px;
+      gap: 8px;
     }
 
-    .btn-review-yet {
-      height: 50px;
-      border-radius: var(--radius-pill);
-      background: var(--bg-surface);
+    .pin-type-btn {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+      padding: 10px 12px;
+      border-radius: 14px;
       border: 1.5px solid var(--border-strong);
+      background: var(--bg-page);
       font-family: var(--font-display);
-      font-size: 0.94rem;
+      font-size: 0.84rem;
       font-weight: 700;
-      color: var(--ink);
-      transition: all 0.2s;
+      color: var(--ink-muted);
+      transition: all 0.18s;
     }
 
-    .btn-review-yet:hover {
-      background: var(--bg-subtle);
-    }
-
-    .btn-review-done {
-      height: 50px;
-      border-radius: var(--radius-pill);
-      background: var(--c-yellow);
-      border: 1.5px solid var(--ink);
-      font-family: var(--font-display);
-      font-size: 0.94rem;
-      font-weight: 700;
-      color: var(--ink);
-      box-shadow: 0 4px 14px rgba(43, 45, 52, 0.08);
-      transition: transform 0.2s var(--ease-spring);
-    }
-
-    .btn-review-done:hover {
-      transform: translateY(-2px);
+    .pin-type-btn.active {
+      background: var(--ink);
+      color: #FFFFFF;
+      border-color: var(--ink);
     }
 
     /* ==========================================================================
-       6. Stats View ("きろく")
+       6. Album View ("アルバム") — Favorite Photo Scrapbook
        ========================================================================== */
-    .stats-summary-grid {
+    .album-grid {
       display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      gap: 12px;
-      margin-bottom: 18px;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 10px;
     }
 
-    .stat-card {
+    @media (min-width: 640px) {
+      .album-grid {
+        gap: 16px;
+      }
+    }
+
+    .album-card {
       background: var(--bg-surface);
       border: 1px solid var(--border-soft);
-      border-radius: var(--radius-card);
+      border-radius: 18px;
       box-shadow: var(--shadow-card);
-      padding: 16px 14px;
-      text-align: center;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      cursor: pointer;
+      touch-action: manipulation;
+      -webkit-user-select: none;
+      user-select: none;
+      transition: transform 0.24s var(--ease-spring), box-shadow 0.24s var(--ease-spring), border-color 0.2s;
+      min-width: 0;
+    }
+
+    @media (min-width: 640px) {
+      .album-card {
+        border-radius: var(--radius-card);
+      }
+    }
+
+    .album-card:hover {
+      transform: translateY(-3px);
+      box-shadow: var(--shadow-hover);
+      border-color: var(--border-strong);
+    }
+
+    .album-card:active {
+      transform: scale(0.985);
+    }
+
+    .album-thumb-wrap {
+      position: relative;
+      width: 100%;
+      aspect-ratio: 1 / 1;
+      background: var(--bg-subtle);
+      overflow: hidden;
+    }
+
+    .album-thumb-img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+      transition: transform 0.35s var(--ease-spring);
+    }
+
+    .album-card:hover .album-thumb-img {
+      transform: scale(1.03);
+    }
+
+    .album-fav-float {
+      position: absolute;
+      top: 8px;
+      right: 8px;
+      width: 32px;
+      height: 32px;
+      border-radius: 50%;
+      background: rgba(255, 255, 255, 0.9);
+      backdrop-filter: blur(6px);
+      -webkit-backdrop-filter: blur(6px);
+      box-shadow: 0 3px 10px rgba(31, 34, 41, 0.14);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .album-card-body {
+      padding: 10px 11px 12px;
       display: flex;
       flex-direction: column;
       gap: 4px;
+      min-width: 0;
+    }
+
+    .album-card-title {
+      font-family: var(--font-display);
+      font-size: 0.9rem;
+      font-weight: 700;
+      color: var(--ink);
+      line-height: 1.3;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .album-card-meta {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      font-size: 0.69rem;
+      color: var(--ink-light);
+    }
+
+    .album-card-place {
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .photo-dropzone {
+      width: 100%;
+      min-height: 168px;
+      border-radius: 16px;
+      border: 1.5px dashed var(--border-strong);
+      background: var(--bg-page);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      padding: 16px;
+      text-align: center;
+      cursor: pointer;
+      position: relative;
+      overflow: hidden;
+      transition: border-color 0.2s, background-color 0.2s;
+    }
+
+    .photo-dropzone:hover,
+    .photo-dropzone.is-dragover {
+      border-color: var(--ink);
+      background: var(--tint-yellow);
+    }
+
+    .photo-preview-img {
+      width: 100%;
+      max-height: 240px;
+      object-fit: contain;
+      border-radius: 12px;
+      display: block;
+    }
+
+    .album-detail-photo {
+      width: 100%;
+      max-height: 56vh;
+      object-fit: contain;
+      border-radius: 16px;
+      background: var(--bg-page);
+      display: block;
+      margin-bottom: 14px;
+    }
+
+    /* Quick Add Picker (when pressing + on Settings tab) */
+    .quick-add-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+    }
+
+    .quick-add-item {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      padding: 16px 8px;
+      border-radius: 18px;
+      background: var(--bg-page);
+      border: 1px solid var(--border-soft);
+      font-family: var(--font-display);
+      font-size: 0.82rem;
+      font-weight: 700;
+      color: var(--ink);
+      transition: transform 0.2s var(--ease-spring), border-color 0.18s;
+    }
+
+    .quick-add-item:hover {
+      transform: translateY(-2px);
+      border-color: var(--ink);
+    }
+
+    /* Compact Summary in Settings */
+    .stats-summary-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+
+    .stat-card {
+      background: var(--bg-page);
+      border: 1px solid var(--border-soft);
+      border-radius: 16px;
+      padding: 12px 10px;
+      text-align: center;
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
     }
 
     .stat-num {
       font-family: var(--font-display);
-      font-size: 1.55rem;
+      font-size: 1.35rem;
       font-weight: 700;
       color: var(--ink);
       line-height: 1.2;
@@ -1271,7 +1330,7 @@
 
     .stat-label {
       font-family: var(--font-display);
-      font-size: 0.74rem;
+      font-size: 0.72rem;
       color: var(--ink-muted);
     }
 
@@ -1294,11 +1353,11 @@
 
     .progress-track {
       width: 100%;
-      height: 12px;
+      height: 10px;
       background: var(--bg-subtle);
       border-radius: var(--radius-pill);
       overflow: hidden;
-      margin-bottom: 8px;
+      margin-bottom: 6px;
     }
 
     .progress-fill {
@@ -1306,72 +1365,6 @@
       background: var(--c-pink);
       border-radius: var(--radius-pill);
       transition: width 0.5s var(--ease-spring);
-    }
-
-    .cat-bar-list {
-      display: flex;
-      flex-direction: column;
-      gap: 12px;
-    }
-
-    .cat-bar-item {
-      display: flex;
-      flex-direction: column;
-      gap: 5px;
-    }
-
-    .cat-bar-top {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      font-family: var(--font-display);
-      font-size: 0.84rem;
-    }
-
-    .cat-bar-name {
-      display: inline-flex;
-      align-items: center;
-      gap: 7px;
-      font-weight: 700;
-    }
-
-    .cat-bar-track {
-      width: 100%;
-      height: 8px;
-      background: var(--bg-subtle);
-      border-radius: var(--radius-pill);
-      overflow: hidden;
-    }
-
-    .cat-bar-fill {
-      height: 100%;
-      border-radius: var(--radius-pill);
-      transition: width 0.45s var(--ease-spring);
-    }
-
-    .quick-word-list {
-      display: flex;
-      flex-direction: column;
-      gap: 8px;
-    }
-
-    .quick-word-row {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 10px;
-      padding: 10px 14px;
-      border-radius: 14px;
-      background: var(--bg-page);
-      border: 1px solid var(--border-soft);
-      cursor: pointer;
-      transition: border-color 0.18s;
-      text-align: left;
-      width: 100%;
-    }
-
-    .quick-word-row:hover {
-      border-color: var(--border-strong);
     }
 
     /* ==========================================================================
@@ -1943,9 +1936,9 @@
 
   <main class="app-container">
     <!-- ======================================================================
-         VIEW 1: 図鑑 (Home)
+         VIEW 1: 図鑑 (Home — 2-Column Word Cards)
          ====================================================================== -->
-    <section id="viewHome" class="view-section active" aria-label="図鑑一覧">
+    <section id="viewHome" class="view-section active" aria-label="ことば一覧">
       <div class="search-box">
         <span class="icon-slot icon-20 search-icon-wrap" id="searchIconSlot"></span>
         <input type="text" id="searchInput" class="search-input" placeholder="ことば・よみがな・意味・関連ワードでさがす">
@@ -1954,14 +1947,14 @@
         </button>
       </div>
 
-      <div class="category-bar" id="categoryBar" role="tablist" aria-label="カテゴリ"></div>
+      <div class="category-bar" id="categoryBar" role="tablist" aria-label="カテゴリ絞り込み"></div>
 
       <div class="sort-bar">
         <span class="result-meta tabular-nums" id="resultCountLabel">0 件</span>
         <div class="sort-pills" role="group" aria-label="並び替え">
-          <button type="button" class="sort-pill active" data-sort="newest">新しい順</button>
+          <button type="button" class="sort-pill active" data-sort="newest">あたらしい順</button>
           <button type="button" class="sort-pill" data-sort="kana">あいうえお順</button>
-          <button type="button" class="sort-pill" data-sort="unmastered">まだ覚えてない</button>
+          <button type="button" class="sort-pill" data-sort="unmastered">まだのもの</button>
         </div>
       </div>
 
@@ -1970,108 +1963,66 @@
       <div class="empty-state" id="emptyState" hidden>
         <span class="icon-slot icon-40" id="emptyIconSlot"></span>
         <h3 id="emptyTitle">ことばが見つかりませんでした</h3>
-        <p id="emptyDesc">下の「＋」ボタンから、あたらしい言葉を登録してみてください。</p>
-        <button type="button" class="btn btn-secondary btn-sm" id="btnResetFilters" hidden>すべて表示する</button>
+        <p id="emptyDesc">検索条件やカテゴリをかえるか、下の「＋」ボタンから新しく登録してみてください。</p>
+        <button type="button" class="btn btn-secondary btn-sm" id="btnResetFilters">すべて表示する</button>
       </div>
     </section>
 
     <!-- ======================================================================
-         VIEW 2: めくる (Flashcard Review)
+         VIEW 2: ピン止め (URL & Map Bookmarks)
          ====================================================================== -->
-    <section id="viewReview" class="view-section" aria-label="めくる復習モード">
-      <div class="review-header">
-        <div class="review-filter-group" role="group" aria-label="復習対象">
-          <button type="button" class="review-filter-btn active" data-review-filter="all">すべて</button>
-          <button type="button" class="review-filter-btn" data-review-filter="unmastered">まだのもの</button>
-          <button type="button" class="review-filter-btn" data-review-filter="fav">お気に入り</button>
-        </div>
-        <span class="review-counter tabular-nums" id="reviewCounter">0 / 0</span>
+    <section id="viewPins" class="view-section" aria-label="ピン止め一覧">
+      <div class="search-box">
+        <span class="icon-slot icon-20 search-icon-wrap" id="pinSearchIconSlot"></span>
+        <input type="text" id="pinSearchInput" class="search-input" placeholder="タイトル・場所・URL・メモでさがす">
+        <button type="button" id="pinSearchClearBtn" class="search-clear-btn" aria-label="検索をクリア">
+          <span class="icon-slot icon-18" id="pinClearIconSlot"></span>
+        </button>
       </div>
 
-      <div id="reviewCardWrap" class="flip-stage">
-        <div class="flip-scene" id="reviewFlipScene" title="タップして意味を見る">
-          <div class="flip-card" id="reviewFlipCard">
-            <!-- Front -->
-            <div class="flip-face flip-face-front">
-              <div class="flip-front-content">
-                <div class="flip-icon-circle" id="reviewIconCircle">
-                  <span class="icon-slot icon-56" id="reviewIconSlot"></span>
-                </div>
-                <span class="cat-label-pill" id="reviewCatPill">ことば</span>
-                <div class="flip-word" id="reviewWord">ことば</div>
-                <div class="flip-furigana" id="reviewFurigana">ふりがな</div>
-              </div>
-              <div class="flip-hint">タップして意味を見る</div>
-            </div>
+      <div class="category-bar" id="pinFilterBar" role="tablist" aria-label="ピンの種類"></div>
 
-            <!-- Back -->
-            <div class="flip-face flip-face-back">
-              <div class="flip-back-label">意味</div>
-              <div class="flip-back-meaning" id="reviewMeaning"></div>
-              <div id="reviewMemoWrap">
-                <div class="flip-back-label">メモ・例文</div>
-                <div class="flip-back-memo" id="reviewMemo"></div>
-              </div>
-              <div id="reviewRelatedWrap">
-                <div class="flip-back-label">関連ワード</div>
-                <div class="mini-tags" id="reviewRelated"></div>
-              </div>
-              <div class="flip-hint">タップでおもてに戻す</div>
-            </div>
-          </div>
-        </div>
-
-        <div class="review-actions">
-          <button type="button" class="btn-review-yet" id="btnReviewYet">まだ</button>
-          <button type="button" class="btn-review-done" id="btnReviewDone">おぼえた</button>
-        </div>
+      <div class="sort-bar">
+        <span class="result-meta tabular-nums" id="pinCountLabel">0 件</span>
+        <button type="button" class="btn btn-primary btn-sm" id="btnAddPinInline">ピンを追加</button>
       </div>
 
-      <div class="empty-state" id="reviewEmpty" hidden>
-        <span class="icon-slot icon-40" id="reviewEmptyIcon"></span>
-        <h3>対象のカードがありません</h3>
-        <p>すべておぼえたか、まだカードが登録されていません。</p>
+      <div class="pin-grid" id="pinsGrid"></div>
+
+      <div class="empty-state" id="pinsEmptyState" hidden>
+        <span class="icon-slot icon-40" id="pinsEmptyIconSlot"></span>
+        <h3 id="pinsEmptyTitle">まだピン止めがありません</h3>
+        <p id="pinsEmptyDesc">気になったWebサイトのURLや、行ってみたいマップの場所を保存しておけます。</p>
+        <button type="button" class="btn btn-primary btn-sm" id="btnEmptyAddPin">最初のピンを保存する</button>
       </div>
     </section>
 
     <!-- ======================================================================
-         VIEW 3: きろく (Minimalist Stats & Mastery)
+         VIEW 3: アルバム (Favorite Photo Scrapbook)
          ====================================================================== -->
-    <section id="viewStats" class="view-section" aria-label="きろく">
-      <div class="stats-summary-grid">
-        <div class="stat-card">
-          <span class="stat-num tabular-nums" id="statTotal">0</span>
-          <span class="stat-label">総登録数</span>
-        </div>
-        <div class="stat-card">
-          <span class="stat-num tabular-nums" id="statMastered">0</span>
-          <span class="stat-label">おぼえた数</span>
-        </div>
-        <div class="stat-card">
-          <span class="stat-num tabular-nums" id="statFav">0</span>
-          <span class="stat-label">お気に入り</span>
-        </div>
+    <section id="viewAlbum" class="view-section" aria-label="お気に入りアルバム">
+      <div class="search-box">
+        <span class="icon-slot icon-20 search-icon-wrap" id="albumSearchIconSlot"></span>
+        <input type="text" id="albumSearchInput" class="search-input" placeholder="タイトル・場所・メモ・タグでさがす">
+        <button type="button" id="albumSearchClearBtn" class="search-clear-btn" aria-label="検索をクリア">
+          <span class="icon-slot icon-18" id="albumClearIconSlot"></span>
+        </button>
       </div>
 
-      <div class="panel-card">
-        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
-          <span class="panel-title" style="margin:0;">おぼえた進捗</span>
-          <span class="tabular-nums" id="statPercent" style="font-family:var(--font-display);font-weight:700;font-size:0.9rem;">0%</span>
-        </div>
-        <div class="progress-track">
-          <div class="progress-fill" id="statProgressFill" style="width:0%;"></div>
-        </div>
-        <p style="font-size:0.78rem;color:var(--ink-muted);" id="statProgressSub">少しずつ自分の図鑑をふやしていきましょう。</p>
+      <div class="category-bar" id="albumFilterBar" role="tablist" aria-label="アルバムフィルター"></div>
+
+      <div class="sort-bar">
+        <span class="result-meta tabular-nums" id="albumCountLabel">0 枚</span>
+        <button type="button" class="btn btn-primary btn-sm" id="btnAddPhotoInline">写真を貼る</button>
       </div>
 
-      <div class="panel-card">
-        <h3 class="panel-title">カテゴリ別の内訳</h3>
-        <div class="cat-bar-list" id="statCatBars"></div>
-      </div>
+      <div class="album-grid" id="albumGrid"></div>
 
-      <div class="panel-card">
-        <h3 class="panel-title">お気に入り・最近おぼえた言葉</h3>
-        <div class="quick-word-list" id="statQuickList"></div>
+      <div class="empty-state" id="albumEmptyState" hidden>
+        <span class="icon-slot icon-40" id="albumEmptyIconSlot"></span>
+        <h3 id="albumEmptyTitle">まだ写真が貼られていません</h3>
+        <p id="albumEmptyDesc">お気に入りの風景やカフェ、記録に残したい1枚をアルバムに貼っておけます。</p>
+        <button type="button" class="btn btn-primary btn-sm" id="btnEmptyAddPhoto">お気に入りの写真を貼る</button>
       </div>
     </section>
 
@@ -2079,6 +2030,32 @@
          VIEW 4: 設定 (Settings — Clean & Minimal)
          ====================================================================== -->
     <section id="viewSettings" class="view-section" aria-label="設定">
+      <!-- Pocket Summary -->
+      <div class="panel-card">
+        <h3 class="panel-title">ポケット図鑑のきろく</h3>
+        <div class="stats-summary-grid">
+          <div class="stat-card">
+            <span class="stat-num tabular-nums" id="statTotalWords">0</span>
+            <span class="stat-label">ことば</span>
+          </div>
+          <div class="stat-card">
+            <span class="stat-num tabular-nums" id="statTotalPins">0</span>
+            <span class="stat-label">ピン止め</span>
+          </div>
+          <div class="stat-card">
+            <span class="stat-num tabular-nums" id="statTotalPhotos">0</span>
+            <span class="stat-label">アルバム</span>
+          </div>
+        </div>
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;">
+          <span style="font-family:var(--font-display);font-size:0.78rem;font-weight:700;color:var(--ink-muted);">ことばのおぼえた進捗</span>
+          <span class="tabular-nums" id="statPercent" style="font-family:var(--font-display);font-weight:700;font-size:0.84rem;">0%</span>
+        </div>
+        <div class="progress-track">
+          <div class="progress-fill" id="statProgressFill" style="width:0%;"></div>
+        </div>
+      </div>
+
       <!-- Icon Animation Mode -->
       <div class="panel-card">
         <h3 class="panel-title">アイコンの動き</h3>
@@ -2147,14 +2124,14 @@
         <div class="data-row">
           <div>
             <div style="font-family:var(--font-display);font-weight:700;font-size:0.88rem;">サンプルデータをまとめて削除</div>
-            <div style="font-size:0.78rem;color:var(--ink-muted);" id="sampleDeleteDesc">初期サンプルだけを削除します（自分で登録した言葉は残ります）</div>
+            <div style="font-size:0.78rem;color:var(--ink-muted);" id="sampleDeleteDesc">初期サンプルだけを削除します（自分で登録したデータは残ります）</div>
           </div>
           <button type="button" class="btn btn-danger btn-sm" id="btnDeleteSamples">削除する</button>
         </div>
         <div class="data-row">
           <div>
             <div style="font-family:var(--font-display);font-weight:700;font-size:0.88rem;">サンプルデータに戻す</div>
-            <div style="font-size:0.78rem;color:var(--ink-muted);">初期の6語にリセットします</div>
+            <div style="font-size:0.78rem;color:var(--ink-muted);">ことば・ピンの初期サンプルを復元します</div>
           </div>
           <button type="button" class="btn btn-danger btn-sm" id="btnResetSamples">戻す</button>
         </div>
@@ -2171,18 +2148,18 @@
         <span class="icon-slot icon-22" id="navIconHome"></span>
         <span class="nav-label">図鑑</span>
       </button>
-      <button type="button" class="nav-item" data-nav="review" aria-label="めくる">
-        <span class="icon-slot icon-22" id="navIconReview"></span>
-        <span class="nav-label">めくる</span>
+      <button type="button" class="nav-item" data-nav="pins" aria-label="ピン">
+        <span class="icon-slot icon-22" id="navIconPins"></span>
+        <span class="nav-label">ピン</span>
       </button>
       <div class="nav-add-slot">
-        <button type="button" class="nav-add-btn" id="navAddBtn" aria-label="言葉を追加">
+        <button type="button" class="nav-add-btn" id="navAddBtn" aria-label="追加する">
           <span class="icon-slot icon-24" id="navIconAdd"></span>
         </button>
       </div>
-      <button type="button" class="nav-item" data-nav="stats" aria-label="きろく">
-        <span class="icon-slot icon-22" id="navIconStats"></span>
-        <span class="nav-label">きろく</span>
+      <button type="button" class="nav-item" data-nav="album" aria-label="アルバム">
+        <span class="icon-slot icon-22" id="navIconAlbum"></span>
+        <span class="nav-label">アルバム</span>
       </button>
       <button type="button" class="nav-item" data-nav="settings" aria-label="設定">
         <span class="icon-slot icon-22" id="navIconSettings"></span>
@@ -2254,7 +2231,252 @@
   </div>
 
   <!-- ========================================================================
-       Modal 2: Add / Edit Word + Gemini AI Lookup Modal
+       Modal 3: Pin Detail Modal
+       ======================================================================== -->
+  <div class="modal-backdrop" id="pinDetailModal" role="dialog" aria-modal="true" aria-label="ピンの詳細">
+    <div class="modal-panel">
+      <div class="modal-header">
+        <span class="pin-type-pill" id="pinDetailTypePill">URL</span>
+        <button type="button" class="modal-close" data-close-modal="pinDetailModal" aria-label="閉じる">
+          <span class="icon-slot icon-18" data-ui-close></span>
+        </button>
+      </div>
+      <div class="modal-body">
+        <div class="detail-hero">
+          <div class="card-icon-circle" id="pinDetailIconCircle" style="width:52px;height:52px;padding:8px;">
+            <span class="icon-slot icon-36" id="pinDetailIconSlot"></span>
+          </div>
+          <div style="min-width:0;">
+            <h2 class="card-word" id="pinDetailTitle" style="font-size:1.28rem;"></h2>
+            <div class="card-furigana" id="pinDetailSub" style="font-size:0.8rem;word-break:break-all;"></div>
+          </div>
+        </div>
+
+        <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px;">
+          <a href="#" target="_blank" rel="noopener noreferrer" class="btn btn-primary btn-sm" id="btnPinDetailOpen" style="text-decoration:none;flex:1;">
+            <span class="icon-slot icon-16" id="pinDetailOpenIcon"></span>
+            <span id="pinDetailOpenLabel">開く</span>
+          </a>
+          <button type="button" class="btn btn-secondary btn-sm" id="btnPinDetailCopy">
+            <span class="icon-slot icon-16" id="pinDetailCopyIcon"></span>
+            <span>コピー</span>
+          </button>
+        </div>
+
+        <div class="detail-section" id="pinDetailMemoSec">
+          <div class="detail-label">メモ</div>
+          <div class="detail-text" id="pinDetailMemo" style="background:var(--bg-page);padding:11px 13px;border-radius:12px;border:1px solid var(--border-soft);"></div>
+        </div>
+
+        <div class="detail-section" id="pinDetailTagsSec">
+          <div class="detail-label">タグ</div>
+          <div class="mini-tags" id="pinDetailTags"></div>
+        </div>
+
+        <div class="detail-section" style="display:flex;justify-content:space-between;align-items:center;">
+          <span class="detail-label" style="margin:0;">保存日</span>
+          <span class="card-date tabular-nums" id="pinDetailDate"></span>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-soft btn-sm" id="btnPinDetailFav">お気に入り</button>
+        <div style="display:flex;gap:6px;">
+          <button type="button" class="btn btn-secondary btn-sm" id="btnPinDetailEdit">編集</button>
+          <button type="button" class="btn btn-danger btn-sm" id="btnPinDetailDelete">削除</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ========================================================================
+       Modal 4: Add / Edit Pin Modal (URL or Map)
+       ======================================================================== -->
+  <div class="modal-backdrop" id="pinFormModal" role="dialog" aria-modal="true" aria-labelledby="pinFormModalTitle">
+    <div class="modal-panel">
+      <div class="modal-header">
+        <h2 class="modal-title" id="pinFormModalTitle">あたらしいピンを保存</h2>
+        <button type="button" class="modal-close" data-close-modal="pinFormModal" aria-label="閉じる">
+          <span class="icon-slot icon-18" data-ui-close></span>
+        </button>
+      </div>
+      <div class="modal-body">
+        <form id="pinForm" class="form-stack">
+          <input type="hidden" id="pinFormId">
+          <input type="hidden" id="pinFormType" value="web">
+
+          <div class="field-group">
+            <span class="field-label">ピンの種類</span>
+            <div class="pin-type-toggle" id="pinTypeToggle">
+              <button type="button" class="pin-type-btn active" data-pin-type="web">
+                <span class="icon-slot icon-18" id="pinTypeWebIcon"></span>
+                <span>気になるURL</span>
+              </button>
+              <button type="button" class="pin-type-btn" data-pin-type="map">
+                <span class="icon-slot icon-18" id="pinTypeMapIcon"></span>
+                <span>マップの場所</span>
+              </button>
+            </div>
+          </div>
+
+          <div class="field-group">
+            <label class="field-label" for="pinFormTitle">タイトル</label>
+            <input type="text" id="pinFormTitle" class="text-input" placeholder="例：行ってみたい古民家カフェ" required>
+          </div>
+
+          <div class="field-group">
+            <label class="field-label" for="pinFormTarget" id="pinFormTargetLabel">URL</label>
+            <input type="text" id="pinFormTarget" class="text-input" placeholder="https://example.com" required>
+            <span style="font-size:0.74rem;color:var(--ink-muted);" id="pinFormTargetHint">WebページのURLを貼り付けてください。</span>
+          </div>
+
+          <div class="field-group">
+            <label class="field-label" for="pinFormMemo">メモ（任意）</label>
+            <textarea id="pinFormMemo" class="textarea-input" style="min-height:72px;" placeholder="気になったポイントや営業時間など"></textarea>
+          </div>
+
+          <div class="field-group">
+            <label class="field-label" for="pinFormTags">タグ（カンマ区切り・任意）</label>
+            <input type="text" id="pinFormTags" class="text-input" placeholder="例：カフェ, 週末, 行きたい">
+          </div>
+        </form>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-secondary" data-close-modal="pinFormModal">キャンセル</button>
+        <button type="submit" form="pinForm" class="btn btn-primary">保存する</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ========================================================================
+       Modal 5: Album Photo Detail Modal
+       ======================================================================== -->
+  <div class="modal-backdrop" id="albumDetailModal" role="dialog" aria-modal="true" aria-label="写真の詳細">
+    <div class="modal-panel">
+      <div class="modal-header">
+        <span class="cat-label-pill" id="albumDetailDatePill">2025-05-01</span>
+        <button type="button" class="modal-close" data-close-modal="albumDetailModal" aria-label="閉じる">
+          <span class="icon-slot icon-18" data-ui-close></span>
+        </button>
+      </div>
+      <div class="modal-body">
+        <img id="albumDetailImg" class="album-detail-photo" src="" alt="">
+        <h2 class="card-word" id="albumDetailTitle" style="font-size:1.25rem;margin-bottom:4px;"></h2>
+        <div class="card-furigana" id="albumDetailPlace" style="font-size:0.82rem;margin-bottom:10px;"></div>
+
+        <div class="detail-section" id="albumDetailMemoSec">
+          <div class="detail-label">メモ</div>
+          <div class="detail-text" id="albumDetailMemo" style="background:var(--bg-page);padding:11px 13px;border-radius:12px;border:1px solid var(--border-soft);"></div>
+        </div>
+
+        <div class="detail-section" id="albumDetailTagsSec">
+          <div class="detail-label">タグ</div>
+          <div class="mini-tags" id="albumDetailTags"></div>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-soft btn-sm" id="btnAlbumDetailFav">お気に入り</button>
+        <div style="display:flex;gap:6px;">
+          <button type="button" class="btn btn-secondary btn-sm" id="btnAlbumDetailEdit">編集</button>
+          <button type="button" class="btn btn-danger btn-sm" id="btnAlbumDetailDelete">削除</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ========================================================================
+       Modal 6: Add / Edit Album Photo Modal
+       ======================================================================== -->
+  <div class="modal-backdrop" id="albumFormModal" role="dialog" aria-modal="true" aria-labelledby="albumFormModalTitle">
+    <div class="modal-panel">
+      <div class="modal-header">
+        <h2 class="modal-title" id="albumFormModalTitle">お気に入りの写真を貼る</h2>
+        <button type="button" class="modal-close" data-close-modal="albumFormModal" aria-label="閉じる">
+          <span class="icon-slot icon-18" data-ui-close></span>
+        </button>
+      </div>
+      <div class="modal-body">
+        <form id="albumForm" class="form-stack">
+          <input type="hidden" id="albumFormId">
+
+          <div class="field-group">
+            <span class="field-label">写真を選ぶ</span>
+            <div class="photo-dropzone" id="photoDropzone" role="button" tabindex="0" aria-label="写真を選択">
+              <img id="photoPreviewImg" class="photo-preview-img" src="" alt="選択した写真のプレビュー" hidden>
+              <div id="photoDropPlaceholder" style="display:flex;flex-direction:column;align-items:center;gap:6px;">
+                <span class="icon-slot icon-36" id="photoUploadIconSlot"></span>
+                <span style="font-family:var(--font-display);font-weight:700;font-size:0.86rem;">タップして写真を選ぶ</span>
+                <span style="font-size:0.74rem;color:var(--ink-muted);">スマホに軽く保存できるよう自動リサイズされます</span>
+              </div>
+              <input type="file" id="albumFileInput" class="sr-file" accept="image/*">
+            </div>
+          </div>
+
+          <div class="field-group">
+            <label class="field-label" for="albumFormTitle">タイトル</label>
+            <input type="text" id="albumFormTitle" class="text-input" placeholder="例：夕焼けの海、今日の一杯" required>
+          </div>
+
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;">
+            <div class="field-group">
+              <label class="field-label" for="albumFormDate">日付</label>
+              <input type="date" id="albumFormDate" class="text-input">
+            </div>
+            <div class="field-group">
+              <label class="field-label" for="albumFormPlace">場所（任意）</label>
+              <input type="text" id="albumFormPlace" class="text-input" placeholder="例：海辺の公園">
+            </div>
+          </div>
+
+          <div class="field-group">
+            <label class="field-label" for="albumFormMemo">メモ（任意）</label>
+            <textarea id="albumFormMemo" class="textarea-input" style="min-height:66px;" placeholder="そのときの気持ちや思い出など"></textarea>
+          </div>
+
+          <div class="field-group">
+            <label class="field-label" for="albumFormTags">タグ（カンマ区切り・任意）</label>
+            <input type="text" id="albumFormTags" class="text-input" placeholder="例：そら, おでかけ, お気に入り">
+          </div>
+        </form>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-secondary" data-close-modal="albumFormModal">キャンセル</button>
+        <button type="submit" form="albumForm" class="btn btn-primary" id="btnSavePhoto">アルバムに貼る</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ========================================================================
+       Modal 7: Quick Add Picker Modal (for + button on Settings view)
+       ======================================================================== -->
+  <div class="modal-backdrop" id="quickAddModal" role="dialog" aria-modal="true" aria-label="追加する項目を選択">
+    <div class="modal-panel" style="max-width:400px;">
+      <div class="modal-header">
+        <h2 class="modal-title">なにを追加しますか？</h2>
+        <button type="button" class="modal-close" data-close-modal="quickAddModal" aria-label="閉じる">
+          <span class="icon-slot icon-18" data-ui-close></span>
+        </button>
+      </div>
+      <div class="modal-body">
+        <div class="quick-add-grid">
+          <button type="button" class="quick-add-item" id="btnQuickAddWord">
+            <span class="icon-slot icon-32" id="quickAddWordIcon"></span>
+            <span>ことば</span>
+          </button>
+          <button type="button" class="quick-add-item" id="btnQuickAddPin">
+            <span class="icon-slot icon-32" id="quickAddPinIcon"></span>
+            <span>ピン止め</span>
+          </button>
+          <button type="button" class="quick-add-item" id="btnQuickAddPhoto">
+            <span class="icon-slot icon-32" id="quickAddPhotoIcon"></span>
+            <span>写真</span>
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ========================================================================
+       Modal 8: Custom Confirmation Modal (No native alert/confirm)
        ======================================================================== -->
   <div class="modal-backdrop" id="formModal" role="dialog" aria-modal="true" aria-labelledby="formModalTitle">
     <div class="modal-panel">
@@ -2370,10 +2592,12 @@
         try {
           if (window.localStorage) {
             window.localStorage.setItem(key, value);
+            return true;
           }
         } catch (err) {
           // Ignore sandboxed or full storage errors safely
         }
+        return false;
       }
 
       const CATEGORIES = [
@@ -2458,6 +2682,31 @@
             relatedWords: ['デフレーション', '物価', '金利'],
             favorite: false,
             mastered: false,
+            createdAt: '2025-05-06'
+          }
+        ];
+      }
+
+      function createSamplePins() {
+        return [
+          {
+            id: 'sample_pin_1',
+            type: 'map',
+            title: '姫路城',
+            target: '姫路城 兵庫県姫路市',
+            memo: '真っ白な天守閣がきれいな世界遺産。桜の季節にゆっくり歩いてみたい場所。',
+            tags: ['おでかけ', '兵庫', '歴史'],
+            favorite: true,
+            createdAt: '2025-05-06'
+          },
+          {
+            id: 'sample_pin_2',
+            type: 'web',
+            title: '国立国会図書館サーチ',
+            target: 'https://ndlsearch.ndl.go.jp/',
+            memo: '気になった言葉や本の資料を調べたいときに開くブックマーク。',
+            tags: ['調べもの', '本'],
+            favorite: false,
             createdAt: '2025-05-06'
           }
         ];
@@ -2635,25 +2884,65 @@
                 <circle cx="38" cy="11" r="2.2" fill="${stroke}"/>
               </g>
             </svg>`;
+          case 'pinMap':
+            return `<svg width="${safeSize}" height="${safeSize}" viewBox="0 0 48 48" fill="none" aria-hidden="true">
+              <g class="icomo-fill">
+                <path d="M27 9C19.82 9 14 14.82 14 22C14 31.2 27 43 27 43C27 43 40 31.2 40 22C40 14.82 34.18 9 27 9Z" fill="#5CC3A0"/>
+              </g>
+              <g class="icomo-stroke">
+                <path d="M24 6C16.82 6 11 11.82 11 19C11 28.2 24 40 24 40C24 40 37 28.2 37 19C37 11.82 31.18 6 24 6Z" fill="none" stroke="#222222" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+                <circle cx="24" cy="19" r="5" fill="#222222"/>
+              </g>
+            </svg>`;
+          case 'pinLink':
+            return `<svg width="${safeSize}" height="${safeSize}" viewBox="0 0 48 48" fill="none" aria-hidden="true">
+              <g class="icomo-fill">
+                <rect x="11" y="15" width="32" height="22" rx="11" fill="#6B9CFF"/>
+              </g>
+              <g class="icomo-stroke">
+                <path d="M20 32H15A9 9 0 0 1 15 14H20M28 14H33A9 9 0 0 1 33 32H28M17 23H31" fill="none" stroke="#222222" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+              </g>
+            </svg>`;
+          case 'photo':
+            return `<svg width="${safeSize}" height="${safeSize}" viewBox="0 0 48 48" fill="none" aria-hidden="true">
+              <g class="icomo-fill">
+                <rect x="10" y="13" width="34" height="28" rx="6" fill="#FED77C"/>
+                <circle cx="33" cy="22" r="4.5" fill="#FE86C6"/>
+              </g>
+              <g class="icomo-stroke">
+                <rect x="6" y="10" width="34" height="28" rx="6" fill="none" stroke="#222222" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+                <path d="M8 33L17 23L24 30L30 24L39 33" fill="none" stroke="#222222" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+                <circle cx="30" cy="19" r="2.8" fill="#222222"/>
+              </g>
+            </svg>`;
+          case 'external':
+            return `<svg width="${safeSize}" height="${safeSize}" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+              <path d="M14 5h5v5M19 5l-9 9M18 13v5a1 1 0 0 1-1 1H6a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>`;
+          case 'copy':
+            return `<svg width="${safeSize}" height="${safeSize}" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+              <rect x="9" y="9" width="11" height="11" rx="2" stroke="currentColor" stroke-width="2"/>
+              <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+            </svg>`;
           case 'navHome':
             return `<svg width="${safeSize}" height="${safeSize}" viewBox="0 0 24 24" fill="none" aria-hidden="true">
               <path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H19a1 1 0 0 1 1 1v15.5a1.5 1.5 0 0 1-1.5 1.5H6.5A2.5 2.5 0 0 1 4 18.5v-13Z" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/>
               <path d="M8 3v18M12 8h4M12 12h3" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
             </svg>`;
-          case 'navReview':
+          case 'navPins':
             return `<svg width="${safeSize}" height="${safeSize}" viewBox="0 0 24 24" fill="none" aria-hidden="true">
-              <rect x="4" y="6" width="13" height="14" rx="2.5" stroke="currentColor" stroke-width="2"/>
-              <path d="M8 4h9.5A2.5 2.5 0 0 1 20 6.5V16" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
-              <path d="M8 11.5h5M8 15h3.5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+              <path d="M12 21s-6.5-5.6-6.5-11a6.5 6.5 0 1 1 13 0c0 5.4-6.5 11-6.5 11Z" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/>
+              <circle cx="12" cy="10" r="2.3" stroke="currentColor" stroke-width="2"/>
             </svg>`;
           case 'navAdd':
             return `<svg width="${safeSize}" height="${safeSize}" viewBox="0 0 24 24" fill="none" aria-hidden="true">
               <path d="M12 5v14M5 12h14" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/>
             </svg>`;
-          case 'navStats':
+          case 'navAlbum':
             return `<svg width="${safeSize}" height="${safeSize}" viewBox="0 0 24 24" fill="none" aria-hidden="true">
-              <path d="M5 19v-5M12 19V9M19 19V5" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/>
-              <path d="M3 19h18" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+              <rect x="3.5" y="4.5" width="17" height="15" rx="2.8" stroke="currentColor" stroke-width="2"/>
+              <path d="M4.5 16.5l4.5-4.5 3.5 3.5 3-3 4 4" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+              <circle cx="15.5" cy="9" r="1.4" fill="currentColor"/>
             </svg>`;
           case 'navSettings':
             return `<svg width="${safeSize}" height="${safeSize}" viewBox="0 0 24 24" fill="none" aria-hidden="true">
@@ -2796,6 +3085,8 @@
             if (parsed && Array.isArray(parsed.words)) {
               return {
                 words: parsed.words,
+                pins: Array.isArray(parsed.pins) ? parsed.pins : createSamplePins(),
+                photos: Array.isArray(parsed.photos) ? parsed.photos : [],
                 animMode: parsed.animMode || 'purun'
               };
             }
@@ -2805,22 +3096,34 @@
         }
         return {
           words: createSampleWords(),
+          pins: createSamplePins(),
+          photos: [],
           animMode: 'purun'
         };
       }
 
       let state = loadState();
+      let activeView = 'home';
       let activeCategory = 'all';
       let activeSort = 'newest';
       let searchQuery = '';
-      let reviewFilter = 'all';
-      let reviewIndex = 0;
+      let activePinFilter = 'all';
+      let pinSearchQuery = '';
+      let activeAlbumFilter = 'all';
+      let albumSearchQuery = '';
       let currentDetailId = null;
+      let currentPinDetailId = null;
+      let currentAlbumDetailId = null;
+      let pendingPhotoDataUrl = '';
       let selectedTone = 'gentle';
       let confirmFn = null;
 
       function saveState() {
-        safeStorageSet(STORAGE_KEY, JSON.stringify(state));
+        const ok = safeStorageSet(STORAGE_KEY, JSON.stringify(state));
+        if (!ok) {
+          showToast('保存容量がいっぱいです。不要な写真を減らしてください');
+        }
+        return ok;
       }
 
       function applyAnimMode() {
@@ -2828,7 +3131,7 @@
       }
 
       /* ======================================================================
-         5. Utilities, Modals & Navigation
+         5. Utilities, URL/Photo Helpers, Modals & Navigation
          ====================================================================== */
       function escapeHtml(str) {
         return String(str || '')
@@ -2837,6 +3140,108 @@
           .replace(/>/g, '&gt;')
           .replace(/"/g, '&quot;')
           .replace(/'/g, '&#39;');
+      }
+
+      function buildPinTargetUrl(pin) {
+        const raw = String((pin && pin.target) || '').trim();
+        if (!raw) return '#';
+        const isHttp = /^https?:\/\//i.test(raw);
+        if (pin.type === 'map') {
+          if (isHttp) return raw;
+          return `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(raw)}`;
+        }
+        if (isHttp) return raw;
+        if (/^[a-z0-9.-]+\.[a-z]{2,}/i.test(raw)) return 'https://' + raw;
+        return `https://www.google.com/search?q=${encodeURIComponent(raw)}`;
+      }
+
+      function formatPinSubtext(pin) {
+        const raw = String((pin && pin.target) || '').trim();
+        if (!raw) return '';
+        if (pin.type === 'web') {
+          try {
+            const urlObj = new URL(/^https?:\/\//i.test(raw) ? raw : 'https://' + raw);
+            return urlObj.hostname.replace(/^www\./, '');
+          } catch (err) {
+            return raw;
+          }
+        }
+        if (/^https?:\/\//i.test(raw)) {
+          return 'Googleマップリンク';
+        }
+        return raw;
+      }
+
+      function copyTextSafe(text) {
+        const str = String(text || '');
+        if (!str) return false;
+        const ta = document.createElement('textarea');
+        ta.value = str;
+        ta.setAttribute('readonly', '');
+        ta.style.position = 'fixed';
+        ta.style.top = '-9999px';
+        ta.style.left = '-9999px';
+        document.body.appendChild(ta);
+        ta.select();
+        let ok = false;
+        try {
+          ok = document.execCommand('copy');
+        } catch (err) {
+          ok = false;
+        }
+        ta.remove();
+        return ok;
+      }
+
+      function compressImageFile(file, maxEdge, quality) {
+        return new Promise((resolve, reject) => {
+          const reader = new FileReader();
+          reader.onerror = () => reject(new Error('File read failed'));
+          reader.onload = ev => {
+            const img = new Image();
+            img.onerror = () => reject(new Error('Image decode failed'));
+            img.onload = () => {
+              const limit = maxEdge || 920;
+              let w = img.naturalWidth || img.width;
+              let h = img.naturalHeight || img.height;
+              if (w > limit || h > limit) {
+                if (w >= h) {
+                  h = Math.round((h * limit) / w);
+                  w = limit;
+                } else {
+                  w = Math.round((w * limit) / h);
+                  h = limit;
+                }
+              }
+              const canvas = document.createElement('canvas');
+              canvas.width = Math.max(1, w);
+              canvas.height = Math.max(1, h);
+              const ctx = canvas.getContext('2d');
+              if (!ctx) {
+                reject(new Error('Canvas unavailable'));
+                return;
+              }
+              ctx.fillStyle = '#FFFFFF';
+              ctx.fillRect(0, 0, canvas.width, canvas.height);
+              ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+              resolve(canvas.toDataURL('image/jpeg', quality || 0.78));
+            };
+            img.src = ev.target.result;
+          };
+          reader.readAsDataURL(file);
+        });
+      }
+
+      function updateHeaderCount() {
+        const pill = document.getElementById('headerWordCount');
+        if (!pill) return;
+        if (activeView === 'pins') {
+          pill.textContent = `${state.pins.length} ピン`;
+        } else if (activeView === 'album') {
+          pill.textContent = `${state.photos.length} 枚`;
+        } else {
+          pill.textContent = `${state.words.length} 語`;
+        }
       }
 
       function showToast(message) {
@@ -2872,10 +3277,11 @@
       }
 
       function switchView(viewName) {
+        activeView = viewName;
         const viewMap = {
           home: 'viewHome',
-          review: 'viewReview',
-          stats: 'viewStats',
+          pins: 'viewPins',
+          album: 'viewAlbum',
           settings: 'viewSettings'
         };
         Object.entries(viewMap).forEach(([key, domId]) => {
@@ -2891,8 +3297,9 @@
             btn.classList.add('is-popping');
           }
         });
-        if (viewName === 'review') renderReview();
-        if (viewName === 'stats') renderStats();
+        updateHeaderCount();
+        if (viewName === 'pins') renderPins();
+        if (viewName === 'album') renderAlbum();
         if (viewName === 'settings') renderSettings();
         window.scrollTo({ top: 0, behavior: 'smooth' });
       }
@@ -2905,12 +3312,19 @@
         document.getElementById('searchIconSlot').innerHTML = getOffsetSvg('search', 'pink', 20);
         document.getElementById('clearIconSlot').innerHTML = getOffsetSvg('close', 'pink', 18);
         document.getElementById('emptyIconSlot').innerHTML = getOffsetSvg('search', 'blue', 40);
-        document.getElementById('reviewEmptyIcon').innerHTML = getOffsetSvg('check', 'yellow', 40);
+
+        document.getElementById('pinSearchIconSlot').innerHTML = getOffsetSvg('search', 'blue', 20);
+        document.getElementById('pinClearIconSlot').innerHTML = getOffsetSvg('close', 'pink', 18);
+        document.getElementById('pinsEmptyIconSlot').innerHTML = getOffsetSvg('pinMap', 'blue', 40);
+
+        document.getElementById('albumSearchIconSlot').innerHTML = getOffsetSvg('search', 'yellow', 20);
+        document.getElementById('albumClearIconSlot').innerHTML = getOffsetSvg('close', 'pink', 18);
+        document.getElementById('albumEmptyIconSlot').innerHTML = getOffsetSvg('photo', 'yellow', 40);
 
         document.getElementById('navIconHome').innerHTML = getOffsetSvg('navHome', 'yellow', 22);
-        document.getElementById('navIconReview').innerHTML = getOffsetSvg('navReview', 'yellow', 22);
+        document.getElementById('navIconPins').innerHTML = getOffsetSvg('navPins', 'yellow', 22);
         document.getElementById('navIconAdd').innerHTML = getOffsetSvg('navAdd', 'yellow', 24);
-        document.getElementById('navIconStats').innerHTML = getOffsetSvg('navStats', 'yellow', 22);
+        document.getElementById('navIconAlbum').innerHTML = getOffsetSvg('navAlbum', 'yellow', 22);
         document.getElementById('navIconSettings').innerHTML = getOffsetSvg('navSettings', 'yellow', 22);
 
         document.getElementById('aiBtnIcon').innerHTML = getOffsetSvg('sparkle', 'yellow', 18);
@@ -2918,6 +3332,16 @@
         document.getElementById('detailAiRelatedIcon').innerHTML = getOffsetSvg('sparkle', 'yellow', 16);
         const aiTestIcon = document.getElementById('aiTestIcon');
         if (aiTestIcon) aiTestIcon.innerHTML = getOffsetSvg('sparkle', 'yellow', 16);
+
+        document.getElementById('pinTypeWebIcon').innerHTML = getOffsetSvg('pinLink', 'blue', 18);
+        document.getElementById('pinTypeMapIcon').innerHTML = getOffsetSvg('pinMap', 'blue', 18);
+        document.getElementById('pinDetailOpenIcon').innerHTML = getOffsetSvg('external', 'blue', 16);
+        document.getElementById('pinDetailCopyIcon').innerHTML = getOffsetSvg('copy', 'blue', 16);
+        document.getElementById('photoUploadIconSlot').innerHTML = getOffsetSvg('photo', 'yellow', 36);
+
+        document.getElementById('quickAddWordIcon').innerHTML = getOffsetSvg('bubble', 'pink', 32);
+        document.getElementById('quickAddPinIcon').innerHTML = getOffsetSvg('pinMap', 'blue', 32);
+        document.getElementById('quickAddPhotoIcon').innerHTML = getOffsetSvg('photo', 'yellow', 32);
 
         document.querySelectorAll('[data-ui-close]').forEach(slot => {
           slot.innerHTML = getOffsetSvg('close', 'pink', 18);
@@ -2931,10 +3355,10 @@
       function renderAll() {
         applyAnimMode();
         renderStaticIcons();
-        document.getElementById('headerWordCount').textContent = `${state.words.length} 語`;
+        updateHeaderCount();
         renderHome();
-        renderReview();
-        renderStats();
+        renderPins();
+        renderAlbum();
         renderSettings();
       }
 
@@ -3041,123 +3465,201 @@
         }).join('');
       }
 
-      function getReviewPool() {
-        if (reviewFilter === 'unmastered') return state.words.filter(w => !w.mastered);
-        if (reviewFilter === 'fav') return state.words.filter(w => w.favorite);
-        return state.words;
-      }
-
-      function renderReview() {
-        const pool = getReviewPool();
-        const cardWrap = document.getElementById('reviewCardWrap');
-        const empty = document.getElementById('reviewEmpty');
-        const counter = document.getElementById('reviewCounter');
-
-        if (!pool.length) {
-          cardWrap.hidden = true;
-          empty.hidden = false;
-          counter.textContent = '0 / 0';
-          document.getElementById('reviewEmptyIcon').classList.add('review-empty-celebrate');
-          return;
-        }
-
-        cardWrap.hidden = false;
-        empty.hidden = true;
-        if (reviewIndex >= pool.length) reviewIndex = 0;
-
-        const w = pool[reviewIndex];
-        const cat = getCategoryMeta(w.category);
-        counter.textContent = `${reviewIndex + 1} / ${pool.length}`;
-
-        document.getElementById('reviewFlipCard').classList.remove('is-flipped');
-        const iconCircle = document.getElementById('reviewIconCircle');
-        iconCircle.setAttribute('style', getCategoryBgStyle(cat));
-        document.getElementById('reviewIconSlot').innerHTML = getOffsetSvg(cat.icon, cat.color, 56);
-        triggerTapAnim(iconCircle, 'is-wiggling', 520);
-        document.getElementById('reviewCatPill').textContent = cat.label;
-        document.getElementById('reviewWord').textContent = w.word;
-        document.getElementById('reviewFurigana').textContent = w.furigana || '';
-        document.getElementById('reviewMeaning').textContent = w.meaning || '（意味は未登録です）';
-
-        const memoWrap = document.getElementById('reviewMemoWrap');
-        if (w.memo) {
-          memoWrap.hidden = false;
-          document.getElementById('reviewMemo').textContent = w.memo;
-        } else {
-          memoWrap.hidden = true;
-        }
-
-        const relWrap = document.getElementById('reviewRelatedWrap');
-        const rel = Array.isArray(w.relatedWords) ? w.relatedWords : [];
-        if (rel.length) {
-          relWrap.hidden = false;
-          document.getElementById('reviewRelated').innerHTML = rel.map(r => `<span class="mini-tag">${escapeHtml(r)}</span>`).join('');
-        } else {
-          relWrap.hidden = true;
-        }
-      }
-
-      function renderStats() {
-        const total = state.words.length;
-        const mastered = state.words.filter(w => w.mastered).length;
-        const fav = state.words.filter(w => w.favorite).length;
-        const pct = total ? Math.round((mastered / total) * 100) : 0;
-
-        document.getElementById('statTotal').textContent = total;
-        document.getElementById('statMastered').textContent = mastered;
-        document.getElementById('statFav').textContent = fav;
-        document.getElementById('statPercent').textContent = `${pct}%`;
-        document.getElementById('statProgressFill').style.width = `${pct}%`;
-        document.getElementById('statProgressSub').textContent = total === 0
-          ? 'まだ言葉が登録されていません。'
-          : (pct === 100
-            ? 'すべての言葉をおぼえました！素晴らしいペースです。'
-            : `あと ${total - mastered} 語をおぼえるとコンプリートです。`);
-
-        // Category Breakdown
-        const bars = document.getElementById('statCatBars');
-        bars.innerHTML = CATEGORIES.map((cat, idx) => {
-          const count = state.words.filter(w => w.category === cat.id).length;
-          const width = total ? Math.round((count / total) * 100) : 0;
+      function renderPins() {
+        const filterBar = document.getElementById('pinFilterBar');
+        const counts = {
+          all: state.pins.length,
+          web: state.pins.filter(p => p.type !== 'map').length,
+          map: state.pins.filter(p => p.type === 'map').length,
+          fav: state.pins.filter(p => p.favorite).length
+        };
+        const tabs = [
+          { id: 'all', label: 'すべて', icon: 'all' },
+          { id: 'web', label: 'URL', icon: 'pinLink' },
+          { id: 'map', label: 'マップ', icon: 'pinMap' },
+          { id: 'fav', label: 'お気に入り', icon: 'heartFilled' }
+        ];
+        filterBar.innerHTML = tabs.map(t => {
+          const isActive = activePinFilter === t.id;
           return `
-            <div class="cat-bar-item" style="--stagger-i:${idx};">
-              <div class="cat-bar-top">
-                <span class="cat-bar-name">
-                  <span class="icon-slot icon-18">${getOffsetSvg(cat.icon, cat.color, 18)}</span>
-                  <span>${escapeHtml(cat.label)}</span>
-                </span>
-                <span class="tabular-nums" style="color:var(--ink-muted);">${count} 語</span>
-              </div>
-              <div class="cat-bar-track">
-                <div class="cat-bar-fill" style="width:${width}%;background:${cat.accentColor};"></div>
-              </div>
-            </div>`;
-        }).join('');
-
-        // Quick List
-        const quickList = document.getElementById('statQuickList');
-        const picks = state.words.filter(w => w.favorite || w.mastered).slice(0, 6);
-        if (!picks.length) {
-          quickList.innerHTML = `<p style="font-size:0.82rem;color:var(--ink-muted);">お気に入りやおぼえた言葉がここに表示されます。</p>`;
-          return;
-        }
-        quickList.innerHTML = picks.map(w => {
-          const cat = getCategoryMeta(w.category);
-          return `
-            <button type="button" class="quick-word-row" data-quick-id="${escapeHtml(w.id)}">
-              <div style="display:flex;align-items:center;gap:10px;min-width:0;">
-                <span class="icon-slot icon-20">${getOffsetSvg(cat.icon, cat.color, 20)}</span>
-                <div style="min-width:0;">
-                  <div style="font-family:var(--font-display);font-weight:700;font-size:0.9rem;">${escapeHtml(w.word)}</div>
-                  <div style="font-size:0.74rem;color:var(--ink-muted);">${escapeHtml(cat.label)}</div>
-                </div>
-              </div>
-              <span class="cat-label-pill">${w.mastered ? 'おぼえた' : 'お気に入り'}</span>
+            <button type="button" class="cat-pill ${isActive ? 'active' : ''}" data-pin-filter="${t.id}" role="tab" aria-selected="${isActive}">
+              <span class="icon-slot icon-16">${getOffsetSvg(t.icon, 'blue', 16)}</span>
+              <span>${t.label}</span>
+              <span class="pill-num tabular-nums">${counts[t.id]}</span>
             </button>`;
         }).join('');
+
+        const q = pinSearchQuery.trim().toLowerCase();
+        const list = state.pins.filter(p => {
+          if (activePinFilter === 'web' && p.type === 'map') return false;
+          if (activePinFilter === 'map' && p.type !== 'map') return false;
+          if (activePinFilter === 'fav' && !p.favorite) return false;
+          if (!q) return true;
+          const hay = [
+            p.title,
+            p.target,
+            p.memo,
+            ...(Array.isArray(p.tags) ? p.tags : [])
+          ].join(' ').toLowerCase();
+          return hay.includes(q);
+        });
+
+        document.getElementById('pinCountLabel').textContent = `${list.length} 件`;
+
+        const grid = document.getElementById('pinsGrid');
+        const empty = document.getElementById('pinsEmptyState');
+        const emptyTitle = document.getElementById('pinsEmptyTitle');
+        const emptyDesc = document.getElementById('pinsEmptyDesc');
+        const emptyBtn = document.getElementById('btnEmptyAddPin');
+
+        if (!list.length) {
+          grid.innerHTML = '';
+          if (state.pins.length === 0) {
+            emptyTitle.textContent = 'まだピン止めがありません';
+            emptyDesc.textContent = '気になったWebサイトのURLや、行ってみたいマップの場所を保存しておけます。';
+            emptyBtn.hidden = false;
+          } else {
+            emptyTitle.textContent = '該当するピンが見つかりません';
+            emptyDesc.textContent = '検索キーワードやフィルターを変えてみてください。';
+            emptyBtn.hidden = true;
+          }
+          empty.hidden = false;
+          return;
+        }
+        empty.hidden = true;
+
+        grid.innerHTML = list.map((p, idx) => {
+          const isMap = p.type === 'map';
+          const iconBg = isMap ? 'background:#E7F6F0;' : 'background:#EBF2FF;';
+          const iconName = isMap ? 'pinMap' : 'pinLink';
+          const targetUrl = buildPinTargetUrl(p);
+          const subText = formatPinSubtext(p);
+          const tags = Array.isArray(p.tags) ? p.tags.slice(0, 3) : [];
+          return `
+            <article class="pin-card" data-pin-id="${escapeHtml(p.id)}" style="--card-i:${Math.min(idx, 10)};">
+              <div class="card-head">
+                <div class="card-head-left">
+                  <div class="card-icon-circle" style="${iconBg}">
+                    <span class="icon-slot icon-22">${getOffsetSvg(iconName, 'blue', 22)}</span>
+                  </div>
+                </div>
+                <div class="card-head-right">
+                  <button type="button" class="icon-action-btn" data-pin-fav-id="${escapeHtml(p.id)}" aria-label="${p.favorite ? 'お気に入り解除' : 'お気に入り登録'}">
+                    <span class="icon-slot icon-20">${getOffsetSvg(p.favorite ? 'heartFilled' : 'heart', 'pink', 20)}</span>
+                  </button>
+                </div>
+              </div>
+              <div class="card-meta-badges">
+                <span class="pin-type-pill ${isMap ? 'is-map' : 'is-web'}">${isMap ? 'マップ' : 'URL'}</span>
+              </div>
+              <div class="card-body">
+                <h2 class="card-word">${escapeHtml(p.title)}</h2>
+                ${subText ? `<div class="pin-sub-line">${escapeHtml(subText)}</div>` : ''}
+                ${p.memo ? `<div class="pin-memo-preview">${escapeHtml(p.memo)}</div>` : ''}
+              </div>
+              ${tags.length ? `<div class="mini-tags">${tags.map(t => `<span class="mini-tag">${escapeHtml(t)}</span>`).join('')}</div>` : ''}
+              <div class="pin-card-actions">
+                <a href="${escapeHtml(targetUrl)}" target="_blank" rel="noopener noreferrer" class="pin-open-link" data-pin-external>
+                  <span class="icon-slot icon-16">${getOffsetSvg('external', 'blue', 14)}</span>
+                  <span>${isMap ? 'マップで開く' : '開く'}</span>
+                </a>
+                <button type="button" class="icon-action-btn" data-pin-copy-id="${escapeHtml(p.id)}" aria-label="コピー" title="コピー">
+                  <span class="icon-slot icon-16">${getOffsetSvg('copy', 'blue', 16)}</span>
+                </button>
+              </div>
+            </article>`;
+        }).join('');
+      }
+
+      function renderAlbum() {
+        const filterBar = document.getElementById('albumFilterBar');
+        const favCount = state.photos.filter(p => p.favorite).length;
+        const tabs = [
+          { id: 'all', label: 'すべて', icon: 'photo', count: state.photos.length },
+          { id: 'fav', label: 'お気に入り', icon: 'heartFilled', count: favCount }
+        ];
+        filterBar.innerHTML = tabs.map(t => {
+          const isActive = activeAlbumFilter === t.id;
+          return `
+            <button type="button" class="cat-pill ${isActive ? 'active' : ''}" data-album-filter="${t.id}" role="tab" aria-selected="${isActive}">
+              <span class="icon-slot icon-16">${getOffsetSvg(t.icon, 'yellow', 16)}</span>
+              <span>${t.label}</span>
+              <span class="pill-num tabular-nums">${t.count}</span>
+            </button>`;
+        }).join('');
+
+        const q = albumSearchQuery.trim().toLowerCase();
+        const list = state.photos.filter(p => {
+          if (activeAlbumFilter === 'fav' && !p.favorite) return false;
+          if (!q) return true;
+          const hay = [
+            p.title,
+            p.place,
+            p.memo,
+            p.date,
+            ...(Array.isArray(p.tags) ? p.tags : [])
+          ].join(' ').toLowerCase();
+          return hay.includes(q);
+        });
+
+        document.getElementById('albumCountLabel').textContent = `${list.length} 枚`;
+
+        const grid = document.getElementById('albumGrid');
+        const empty = document.getElementById('albumEmptyState');
+        const emptyTitle = document.getElementById('albumEmptyTitle');
+        const emptyDesc = document.getElementById('albumEmptyDesc');
+        const emptyBtn = document.getElementById('btnEmptyAddPhoto');
+
+        if (!list.length) {
+          grid.innerHTML = '';
+          if (state.photos.length === 0) {
+            emptyTitle.textContent = 'まだ写真が貼られていません';
+            emptyDesc.textContent = 'お気に入りの風景やカフェ、記録に残したい1枚をアルバムに貼っておけます。';
+            emptyBtn.hidden = false;
+          } else {
+            emptyTitle.textContent = '該当する写真が見つかりません';
+            emptyDesc.textContent = '検索キーワードやフィルターを変えてみてください。';
+            emptyBtn.hidden = true;
+          }
+          empty.hidden = false;
+          return;
+        }
+        empty.hidden = true;
+
+        grid.innerHTML = list.map((p, idx) => `
+          <article class="album-card" data-photo-id="${escapeHtml(p.id)}" style="--card-i:${Math.min(idx, 10)};">
+            <div class="album-thumb-wrap">
+              <img class="album-thumb-img" src="${p.imageData}" alt="${escapeHtml(p.title)}" loading="lazy">
+              <button type="button" class="album-fav-float icon-action-btn" data-photo-fav-id="${escapeHtml(p.id)}" aria-label="${p.favorite ? 'お気に入り解除' : 'お気に入り登録'}">
+                <span class="icon-slot icon-18">${getOffsetSvg(p.favorite ? 'heartFilled' : 'heart', 'pink', 18)}</span>
+              </button>
+            </div>
+            <div class="album-card-body">
+              <h2 class="album-card-title">${escapeHtml(p.title)}</h2>
+              <div class="album-card-meta">
+                <span class="album-card-place">${escapeHtml(p.place || '思い出')}</span>
+                <span class="tabular-nums" style="flex-shrink:0;">${escapeHtml(p.date || p.createdAt || '')}</span>
+              </div>
+            </div>
+          </article>`).join('');
       }
 
       function renderSettings() {
+        // Compact Summary
+        const totalWords = state.words.length;
+        const mastered = state.words.filter(w => w.mastered).length;
+        const pct = totalWords ? Math.round((mastered / totalWords) * 100) : 0;
+        const elWords = document.getElementById('statTotalWords');
+        const elPins = document.getElementById('statTotalPins');
+        const elPhotos = document.getElementById('statTotalPhotos');
+        if (elWords) elWords.textContent = totalWords;
+        if (elPins) elPins.textContent = state.pins.length;
+        if (elPhotos) elPhotos.textContent = state.photos.length;
+        const elPct = document.getElementById('statPercent');
+        const elFill = document.getElementById('statProgressFill');
+        if (elPct) elPct.textContent = `${pct}%`;
+        if (elFill) elFill.style.width = `${pct}%`;
+
         document.querySelectorAll('[data-anim-mode]').forEach(btn => {
           btn.classList.toggle('active', btn.dataset.animMode === (state.animMode || 'purun'));
         });
@@ -3178,13 +3680,15 @@
             : 'APIキー空欄（プレビュー環境向け設定）です。「接続テスト」で動作を確認できます。';
         }
 
-        const sampleCount = state.words.filter(w => String(w.id || '').startsWith('sample_')).length;
+        const sampleWordCount = state.words.filter(w => String(w.id || '').startsWith('sample_')).length;
+        const samplePinCount = state.pins.filter(p => String(p.id || '').startsWith('sample_pin_')).length;
+        const sampleTotal = sampleWordCount + samplePinCount;
         const deleteSamplesBtn = document.getElementById('btnDeleteSamples');
         const sampleDeleteDesc = document.getElementById('sampleDeleteDesc');
         if (deleteSamplesBtn && sampleDeleteDesc) {
-          deleteSamplesBtn.disabled = sampleCount === 0;
-          sampleDeleteDesc.textContent = sampleCount > 0
-            ? `初期サンプル（残り ${sampleCount} 語）だけを削除します。自分で登録した言葉は残ります`
+          deleteSamplesBtn.disabled = sampleTotal === 0;
+          sampleDeleteDesc.textContent = sampleTotal > 0
+            ? `初期サンプル（ことば ${sampleWordCount} 語・ピン ${samplePinCount} 件）だけを削除します。自分で登録したデータは残ります`
             : '現在サンプルデータは残っていません';
         }
       }
@@ -3269,6 +3773,197 @@
           setTimeout(() => runAiLookup(), 60);
         } else {
           setTimeout(() => wordEl.focus(), 60);
+        }
+      }
+
+      function updatePinFormTypeUI(type) {
+        const isMap = type === 'map';
+        document.getElementById('pinFormType').value = isMap ? 'map' : 'web';
+        document.querySelectorAll('#pinTypeToggle [data-pin-type]').forEach(btn => {
+          btn.classList.toggle('active', btn.dataset.pinType === (isMap ? 'map' : 'web'));
+        });
+        document.getElementById('pinFormTargetLabel').textContent = isMap ? '場所名・住所・GoogleマップURL' : 'URL';
+        document.getElementById('pinFormTarget').placeholder = isMap ? '例：姫路城 または https://maps.app.goo.gl/...' : 'https://example.com';
+        document.getElementById('pinFormTargetHint').textContent = isMap
+          ? 'Googleマップの共有URLでも、場所の名前・住所だけでも保存できます。'
+          : '気になった記事やお店のWebサイトURLを貼り付けてください。';
+      }
+
+      function openPinDetail(id) {
+        const p = state.pins.find(x => x.id === id);
+        if (!p) return;
+        currentPinDetailId = p.id;
+        const isMap = p.type === 'map';
+
+        const pill = document.getElementById('pinDetailTypePill');
+        pill.textContent = isMap ? 'マップ' : 'URL';
+        pill.className = `pin-type-pill ${isMap ? 'is-map' : 'is-web'}`;
+
+        document.getElementById('pinDetailIconCircle').setAttribute('style', `width:52px;height:52px;padding:8px;background:${isMap ? '#E7F6F0' : '#EBF2FF'};`);
+        document.getElementById('pinDetailIconSlot').innerHTML = getOffsetSvg(isMap ? 'pinMap' : 'pinLink', 'blue', 36);
+        document.getElementById('pinDetailTitle').textContent = p.title;
+        document.getElementById('pinDetailSub').textContent = p.target || '';
+
+        const openLink = document.getElementById('btnPinDetailOpen');
+        openLink.href = buildPinTargetUrl(p);
+        document.getElementById('pinDetailOpenLabel').textContent = isMap ? 'Googleマップで開く' : 'リンクを開く';
+
+        const memoSec = document.getElementById('pinDetailMemoSec');
+        if (p.memo) {
+          memoSec.hidden = false;
+          document.getElementById('pinDetailMemo').textContent = p.memo;
+        } else {
+          memoSec.hidden = true;
+        }
+
+        const tagsSec = document.getElementById('pinDetailTagsSec');
+        const tags = Array.isArray(p.tags) ? p.tags : [];
+        if (tags.length) {
+          tagsSec.hidden = false;
+          document.getElementById('pinDetailTags').innerHTML = tags.map(t => `<span class="mini-tag">${escapeHtml(t)}</span>`).join('');
+        } else {
+          tagsSec.hidden = true;
+        }
+
+        document.getElementById('pinDetailDate').textContent = p.createdAt || '';
+        document.getElementById('btnPinDetailFav').textContent = p.favorite ? 'お気に入り済' : 'お気に入り';
+        openModal('pinDetailModal');
+      }
+
+      function openPinForm(id) {
+        const titleEl = document.getElementById('pinFormModalTitle');
+        const idEl = document.getElementById('pinFormId');
+        const nameEl = document.getElementById('pinFormTitle');
+        const targetEl = document.getElementById('pinFormTarget');
+        const memoEl = document.getElementById('pinFormMemo');
+        const tagsEl = document.getElementById('pinFormTags');
+
+        if (id) {
+          const p = state.pins.find(x => x.id === id);
+          if (!p) return;
+          titleEl.textContent = 'ピンを編集';
+          idEl.value = p.id;
+          updatePinFormTypeUI(p.type || 'web');
+          nameEl.value = p.title || '';
+          targetEl.value = p.target || '';
+          memoEl.value = p.memo || '';
+          tagsEl.value = Array.isArray(p.tags) ? p.tags.join(', ') : '';
+        } else {
+          titleEl.textContent = 'あたらしいピンを保存';
+          idEl.value = '';
+          updatePinFormTypeUI(activePinFilter === 'map' ? 'map' : 'web');
+          nameEl.value = '';
+          targetEl.value = '';
+          memoEl.value = '';
+          tagsEl.value = '';
+        }
+
+        openModal('pinFormModal');
+        setTimeout(() => nameEl.focus(), 60);
+      }
+
+      function openAlbumDetail(id) {
+        const p = state.photos.find(x => x.id === id);
+        if (!p) return;
+        currentAlbumDetailId = p.id;
+
+        document.getElementById('albumDetailDatePill').textContent = p.date || p.createdAt || '';
+        const imgEl = document.getElementById('albumDetailImg');
+        imgEl.src = p.imageData;
+        imgEl.alt = p.title || '';
+        document.getElementById('albumDetailTitle').textContent = p.title || '';
+        const placeEl = document.getElementById('albumDetailPlace');
+        placeEl.textContent = p.place ? `場所：${p.place}` : '';
+        placeEl.hidden = !p.place;
+
+        const memoSec = document.getElementById('albumDetailMemoSec');
+        if (p.memo) {
+          memoSec.hidden = false;
+          document.getElementById('albumDetailMemo').textContent = p.memo;
+        } else {
+          memoSec.hidden = true;
+        }
+
+        const tagsSec = document.getElementById('albumDetailTagsSec');
+        const tags = Array.isArray(p.tags) ? p.tags : [];
+        if (tags.length) {
+          tagsSec.hidden = false;
+          document.getElementById('albumDetailTags').innerHTML = tags.map(t => `<span class="mini-tag">${escapeHtml(t)}</span>`).join('');
+        } else {
+          tagsSec.hidden = true;
+        }
+
+        document.getElementById('btnAlbumDetailFav').textContent = p.favorite ? 'お気に入り済' : 'お気に入り';
+        openModal('albumDetailModal');
+      }
+
+      function setAlbumPreview(dataUrl) {
+        pendingPhotoDataUrl = dataUrl || '';
+        const previewImg = document.getElementById('photoPreviewImg');
+        const placeholder = document.getElementById('photoDropPlaceholder');
+        if (pendingPhotoDataUrl) {
+          previewImg.src = pendingPhotoDataUrl;
+          previewImg.hidden = false;
+          placeholder.hidden = true;
+        } else {
+          previewImg.src = '';
+          previewImg.hidden = true;
+          placeholder.hidden = false;
+        }
+      }
+
+      function openAlbumForm(id) {
+        const modalTitle = document.getElementById('albumFormModalTitle');
+        const idEl = document.getElementById('albumFormId');
+        const titleEl = document.getElementById('albumFormTitle');
+        const dateEl = document.getElementById('albumFormDate');
+        const placeEl = document.getElementById('albumFormPlace');
+        const memoEl = document.getElementById('albumFormMemo');
+        const tagsEl = document.getElementById('albumFormTags');
+        const fileEl = document.getElementById('albumFileInput');
+        if (fileEl) fileEl.value = '';
+
+        if (id) {
+          const p = state.photos.find(x => x.id === id);
+          if (!p) return;
+          modalTitle.textContent = '写真を編集';
+          idEl.value = p.id;
+          titleEl.value = p.title || '';
+          dateEl.value = p.date || p.createdAt || new Date().toISOString().slice(0, 10);
+          placeEl.value = p.place || '';
+          memoEl.value = p.memo || '';
+          tagsEl.value = Array.isArray(p.tags) ? p.tags.join(', ') : '';
+          setAlbumPreview(p.imageData);
+        } else {
+          modalTitle.textContent = 'お気に入りの写真を貼る';
+          idEl.value = '';
+          titleEl.value = '';
+          dateEl.value = new Date().toISOString().slice(0, 10);
+          placeEl.value = '';
+          memoEl.value = '';
+          tagsEl.value = '';
+          setAlbumPreview('');
+        }
+
+        openModal('albumFormModal');
+      }
+
+      async function handleAlbumFileSelect(file) {
+        if (!file || !file.type.startsWith('image/')) {
+          showToast('画像ファイルを選んでください');
+          return;
+        }
+        try {
+          const dataUrl = await compressImageFile(file, 920, 0.78);
+          setAlbumPreview(dataUrl);
+          const titleEl = document.getElementById('albumFormTitle');
+          if (!titleEl.value.trim()) {
+            const baseName = String(file.name || '').replace(/\.[^.]+$/, '');
+            if (baseName) titleEl.value = baseName;
+          }
+          showToast('写真を読み込みました');
+        } catch (err) {
+          showToast('写真の読み込みに失敗しました');
         }
       }
 
@@ -3624,7 +4319,7 @@ ${existingBlock}ルール:
         // Mobile Touch-First Instant Feedback on Cards, Pills & Icons
         document.addEventListener('pointerdown', e => {
           if (state.animMode === 'off') return;
-          const target = e.target.closest('.dict-card, .cat-pill, .anim-preview-box, .quick-word-row, #detailIconCircle');
+          const target = e.target.closest('.dict-card, .pin-card, .album-card, .cat-pill, .anim-preview-box, #detailIconCircle, #pinDetailIconCircle');
           if (target) {
             triggerTapAnim(target, 'is-tapped', 500);
           }
@@ -3645,7 +4340,29 @@ ${existingBlock}ルール:
         const navAddBtn = document.getElementById('navAddBtn');
         navAddBtn.addEventListener('click', () => {
           triggerTapAnim(navAddBtn, 'is-spinning', 440);
+          if (activeView === 'pins') {
+            openPinForm(null);
+          } else if (activeView === 'album') {
+            openAlbumForm(null);
+          } else if (activeView === 'settings') {
+            openModal('quickAddModal');
+          } else {
+            openWordForm(null);
+          }
+        });
+
+        // Quick Add Picker
+        document.getElementById('btnQuickAddWord').addEventListener('click', () => {
+          closeModal('quickAddModal');
           openWordForm(null);
+        });
+        document.getElementById('btnQuickAddPin').addEventListener('click', () => {
+          closeModal('quickAddModal');
+          openPinForm(null);
+        });
+        document.getElementById('btnQuickAddPhoto').addEventListener('click', () => {
+          closeModal('quickAddModal');
+          openAlbumForm(null);
         });
 
         // Search
@@ -3714,50 +4431,291 @@ ${existingBlock}ルール:
           if (card) openDetail(card.dataset.wordId);
         });
 
-        // Review View Interactions
-        document.querySelectorAll('[data-review-filter]').forEach(btn => {
-          btn.addEventListener('click', () => {
-            reviewFilter = btn.dataset.reviewFilter;
-            reviewIndex = 0;
-            document.querySelectorAll('[data-review-filter]').forEach(b => b.classList.toggle('active', b === btn));
-            renderReview();
+        // Pins View Interactions
+        const pinSearchInput = document.getElementById('pinSearchInput');
+        const pinClearBtn = document.getElementById('pinSearchClearBtn');
+        pinSearchInput.addEventListener('input', () => {
+          pinSearchQuery = pinSearchInput.value;
+          pinClearBtn.classList.toggle('visible', pinSearchQuery.length > 0);
+          renderPins();
+        });
+        pinClearBtn.addEventListener('click', () => {
+          pinSearchInput.value = '';
+          pinSearchQuery = '';
+          pinClearBtn.classList.remove('visible');
+          renderPins();
+          pinSearchInput.focus();
+        });
+
+        document.getElementById('pinFilterBar').addEventListener('click', e => {
+          const pill = e.target.closest('[data-pin-filter]');
+          if (!pill) return;
+          activePinFilter = pill.dataset.pinFilter;
+          renderPins();
+        });
+
+        document.getElementById('btnAddPinInline').addEventListener('click', () => openPinForm(null));
+        document.getElementById('btnEmptyAddPin').addEventListener('click', () => openPinForm(null));
+
+        document.getElementById('pinsGrid').addEventListener('click', e => {
+          if (e.target.closest('[data-pin-external]')) {
+            e.stopPropagation();
+            return;
+          }
+          const copyBtn = e.target.closest('[data-pin-copy-id]');
+          if (copyBtn) {
+            e.stopPropagation();
+            const p = state.pins.find(x => x.id === copyBtn.dataset.pinCopyId);
+            if (p) {
+              const ok = copyTextSafe(p.target || buildPinTargetUrl(p));
+              showToast(ok ? 'コピーしました' : 'コピーできませんでした');
+            }
+            return;
+          }
+          const favBtn = e.target.closest('[data-pin-fav-id]');
+          if (favBtn) {
+            e.stopPropagation();
+            const p = state.pins.find(x => x.id === favBtn.dataset.pinFavId);
+            if (p) {
+              p.favorite = !p.favorite;
+              saveState();
+              renderPins();
+              if (p.favorite) {
+                const updatedBtn = document.querySelector(`[data-pin-fav-id="${p.id}"]`);
+                if (updatedBtn) updatedBtn.classList.add('just-faved');
+              }
+              showToast(p.favorite ? 'お気に入りに追加しました' : 'お気に入りを外しました');
+            }
+            return;
+          }
+          const card = e.target.closest('[data-pin-id]');
+          if (card) openPinDetail(card.dataset.pinId);
+        });
+
+        // Pin Detail Modal Controls
+        document.getElementById('btnPinDetailCopy').addEventListener('click', () => {
+          const p = state.pins.find(x => x.id === currentPinDetailId);
+          if (!p) return;
+          const ok = copyTextSafe(p.target || buildPinTargetUrl(p));
+          showToast(ok ? 'コピーしました' : 'コピーできませんでした');
+        });
+        document.getElementById('btnPinDetailFav').addEventListener('click', () => {
+          const p = state.pins.find(x => x.id === currentPinDetailId);
+          if (!p) return;
+          p.favorite = !p.favorite;
+          saveState();
+          document.getElementById('btnPinDetailFav').textContent = p.favorite ? 'お気に入り済' : 'お気に入り';
+          renderPins();
+        });
+        document.getElementById('btnPinDetailEdit').addEventListener('click', () => {
+          const id = currentPinDetailId;
+          closeModal('pinDetailModal');
+          openPinForm(id);
+        });
+        document.getElementById('btnPinDetailDelete').addEventListener('click', () => {
+          const p = state.pins.find(x => x.id === currentPinDetailId);
+          if (!p) return;
+          openConfirm('ピンの削除', `「${p.title}」を削除しますか？`, () => {
+            state.pins = state.pins.filter(x => x.id !== p.id);
+            saveState();
+            closeModal('pinDetailModal');
+            renderAll();
+            showToast('ピンを削除しました');
           });
         });
 
-        document.getElementById('reviewFlipScene').addEventListener('click', () => {
-          document.getElementById('reviewFlipCard').classList.toggle('is-flipped');
-          const circle = document.getElementById('reviewIconCircle');
-          circle.classList.remove('is-wiggling');
-          void circle.offsetWidth;
-          circle.classList.add('is-wiggling');
+        // Pin Form Modal Controls
+        document.getElementById('pinTypeToggle').addEventListener('click', e => {
+          const btn = e.target.closest('[data-pin-type]');
+          if (!btn) return;
+          updatePinFormTypeUI(btn.dataset.pinType);
         });
 
-        document.getElementById('btnReviewYet').addEventListener('click', () => {
-          const pool = getReviewPool();
-          if (!pool.length) return;
-          pool[reviewIndex].mastered = false;
-          saveState();
-          reviewIndex = (reviewIndex + 1) % pool.length;
-          renderReview();
-        });
-
-        document.getElementById('btnReviewDone').addEventListener('click', () => {
-          const pool = getReviewPool();
-          if (!pool.length) return;
-          pool[reviewIndex].mastered = true;
-          saveState();
-          showToast('おぼえたにしました');
-          const nextPool = getReviewPool();
-          if (nextPool.length) {
-            reviewIndex = reviewFilter === 'unmastered' ? (reviewIndex % nextPool.length) : ((reviewIndex + 1) % nextPool.length);
+        document.getElementById('pinForm').addEventListener('submit', e => {
+          e.preventDefault();
+          const id = document.getElementById('pinFormId').value;
+          const title = document.getElementById('pinFormTitle').value.trim();
+          const target = document.getElementById('pinFormTarget').value.trim();
+          if (!title || !target) {
+            showToast('タイトルとURLまたは場所を入力してください');
+            return;
           }
-          renderReview();
+          const tags = document.getElementById('pinFormTags').value
+            .split(/[,、\s]+/).map(s => s.trim()).filter(Boolean);
+
+          const payload = {
+            type: document.getElementById('pinFormType').value === 'map' ? 'map' : 'web',
+            title: title,
+            target: target,
+            memo: document.getElementById('pinFormMemo').value.trim(),
+            tags: tags
+          };
+
+          if (id) {
+            const idx = state.pins.findIndex(x => x.id === id);
+            if (idx !== -1) {
+              state.pins[idx] = Object.assign({}, state.pins[idx], payload);
+            }
+            showToast('ピンを更新しました');
+          } else {
+            const newPin = Object.assign({
+              id: 'pin_' + Date.now(),
+              favorite: false,
+              createdAt: new Date().toISOString().slice(0, 10)
+            }, payload);
+            state.pins.unshift(newPin);
+            showToast('ピンを保存しました');
+          }
+
+          saveState();
+          closeModal('pinFormModal');
+          renderAll();
         });
 
-        // Stats Quick List
-        document.getElementById('statQuickList').addEventListener('click', e => {
-          const btn = e.target.closest('[data-quick-id]');
-          if (btn) openDetail(btn.dataset.quickId);
+        // Album View Interactions
+        const albumSearchInput = document.getElementById('albumSearchInput');
+        const albumClearBtn = document.getElementById('albumSearchClearBtn');
+        albumSearchInput.addEventListener('input', () => {
+          albumSearchQuery = albumSearchInput.value;
+          albumClearBtn.classList.toggle('visible', albumSearchQuery.length > 0);
+          renderAlbum();
+        });
+        albumClearBtn.addEventListener('click', () => {
+          albumSearchInput.value = '';
+          albumSearchQuery = '';
+          albumClearBtn.classList.remove('visible');
+          renderAlbum();
+          albumSearchInput.focus();
+        });
+
+        document.getElementById('albumFilterBar').addEventListener('click', e => {
+          const pill = e.target.closest('[data-album-filter]');
+          if (!pill) return;
+          activeAlbumFilter = pill.dataset.albumFilter;
+          renderAlbum();
+        });
+
+        document.getElementById('btnAddPhotoInline').addEventListener('click', () => openAlbumForm(null));
+        document.getElementById('btnEmptyAddPhoto').addEventListener('click', () => openAlbumForm(null));
+
+        document.getElementById('albumGrid').addEventListener('click', e => {
+          const favBtn = e.target.closest('[data-photo-fav-id]');
+          if (favBtn) {
+            e.stopPropagation();
+            const p = state.photos.find(x => x.id === favBtn.dataset.photoFavId);
+            if (p) {
+              p.favorite = !p.favorite;
+              saveState();
+              renderAlbum();
+              if (p.favorite) {
+                const updatedBtn = document.querySelector(`[data-photo-fav-id="${p.id}"]`);
+                if (updatedBtn) updatedBtn.classList.add('just-faved');
+              }
+              showToast(p.favorite ? 'お気に入りに追加しました' : 'お気に入りを外しました');
+            }
+            return;
+          }
+          const card = e.target.closest('[data-photo-id]');
+          if (card) openAlbumDetail(card.dataset.photoId);
+        });
+
+        // Album Detail Modal Controls
+        document.getElementById('btnAlbumDetailFav').addEventListener('click', () => {
+          const p = state.photos.find(x => x.id === currentAlbumDetailId);
+          if (!p) return;
+          p.favorite = !p.favorite;
+          saveState();
+          document.getElementById('btnAlbumDetailFav').textContent = p.favorite ? 'お気に入り済' : 'お気に入り';
+          renderAlbum();
+        });
+        document.getElementById('btnAlbumDetailEdit').addEventListener('click', () => {
+          const id = currentAlbumDetailId;
+          closeModal('albumDetailModal');
+          openAlbumForm(id);
+        });
+        document.getElementById('btnAlbumDetailDelete').addEventListener('click', () => {
+          const p = state.photos.find(x => x.id === currentAlbumDetailId);
+          if (!p) return;
+          openConfirm('写真の削除', `「${p.title}」をアルバムから削除しますか？`, () => {
+            state.photos = state.photos.filter(x => x.id !== p.id);
+            saveState();
+            closeModal('albumDetailModal');
+            renderAll();
+            showToast('写真を削除しました');
+          });
+        });
+
+        // Album Form Upload & Dropzone
+        const dropzone = document.getElementById('photoDropzone');
+        const albumFileInput = document.getElementById('albumFileInput');
+        dropzone.addEventListener('click', () => albumFileInput.click());
+        dropzone.addEventListener('keydown', e => {
+          if (e.key === 'Enter' || e.key === ' ') {
+            e.preventDefault();
+            albumFileInput.click();
+          }
+        });
+        dropzone.addEventListener('dragover', e => {
+          e.preventDefault();
+          dropzone.classList.add('is-dragover');
+        });
+        dropzone.addEventListener('dragleave', () => dropzone.classList.remove('is-dragover'));
+        dropzone.addEventListener('drop', e => {
+          e.preventDefault();
+          dropzone.classList.remove('is-dragover');
+          const file = e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files[0];
+          if (file) handleAlbumFileSelect(file);
+        });
+        albumFileInput.addEventListener('change', e => {
+          const file = e.target.files && e.target.files[0];
+          if (file) handleAlbumFileSelect(file);
+        });
+
+        document.getElementById('albumForm').addEventListener('submit', e => {
+          e.preventDefault();
+          const id = document.getElementById('albumFormId').value;
+          const title = document.getElementById('albumFormTitle').value.trim();
+          if (!pendingPhotoDataUrl) {
+            showToast('先に写真を選んでください');
+            return;
+          }
+          if (!title) {
+            showToast('タイトルを入力してください');
+            return;
+          }
+          const tags = document.getElementById('albumFormTags').value
+            .split(/[,、\s]+/).map(s => s.trim()).filter(Boolean);
+
+          const payload = {
+            title: title,
+            date: document.getElementById('albumFormDate').value || new Date().toISOString().slice(0, 10),
+            place: document.getElementById('albumFormPlace').value.trim(),
+            memo: document.getElementById('albumFormMemo').value.trim(),
+            tags: tags,
+            imageData: pendingPhotoDataUrl
+          };
+
+          if (id) {
+            const idx = state.photos.findIndex(x => x.id === id);
+            if (idx !== -1) {
+              state.photos[idx] = Object.assign({}, state.photos[idx], payload);
+            }
+          } else {
+            const newPhoto = Object.assign({
+              id: 'photo_' + Date.now(),
+              favorite: false,
+              createdAt: new Date().toISOString().slice(0, 10)
+            }, payload);
+            state.photos.unshift(newPhoto);
+          }
+
+          if (saveState()) {
+            showToast(id ? '写真を更新しました' : 'アルバムに貼りました');
+            closeModal('albumFormModal');
+            renderAll();
+          } else if (!id) {
+            state.photos.shift();
+          }
         });
 
         // Detail Modal Controls
@@ -3930,10 +4888,12 @@ ${existingBlock}ルール:
                 throw new Error('Invalid format');
               }
               state.words = parsed.words;
+              if (Array.isArray(parsed.pins)) state.pins = parsed.pins;
+              if (Array.isArray(parsed.photos)) state.photos = parsed.photos;
               if (parsed.animMode) state.animMode = parsed.animMode;
               saveState();
               renderAll();
-              showToast(`${state.words.length} 語のデータを読み込みました`);
+              showToast(`データを読み込みました（${state.words.length} 語・${state.pins.length} ピン・${state.photos.length} 枚）`);
             } catch (err) {
               showToast('JSONファイルの形式が正しくありません');
             } finally {
@@ -3944,26 +4904,29 @@ ${existingBlock}ルール:
         });
 
         document.getElementById('btnDeleteSamples').addEventListener('click', () => {
-          const sampleCount = state.words.filter(w => String(w.id || '').startsWith('sample_')).length;
-          if (sampleCount === 0) {
+          const sampleWordCount = state.words.filter(w => String(w.id || '').startsWith('sample_')).length;
+          const samplePinCount = state.pins.filter(p => String(p.id || '').startsWith('sample_pin_')).length;
+          if (sampleWordCount + samplePinCount === 0) {
             showToast('削除できるサンプルデータはありません');
             return;
           }
           openConfirm(
             'サンプルデータの削除',
-            `初期サンプル（${sampleCount} 語）をまとめて削除しますか？自分で登録したことばは残ります。`,
+            `初期サンプル（ことば ${sampleWordCount} 語・ピン ${samplePinCount} 件）をまとめて削除しますか？自分で登録したデータは残ります。`,
             () => {
               state.words = state.words.filter(w => !String(w.id || '').startsWith('sample_'));
+              state.pins = state.pins.filter(p => !String(p.id || '').startsWith('sample_pin_'));
               saveState();
               renderAll();
-              showToast(`サンプル ${sampleCount} 語を削除しました`);
+              showToast('サンプルデータを削除しました');
             }
           );
         });
 
         document.getElementById('btnResetSamples').addEventListener('click', () => {
-          openConfirm('サンプルデータに戻す', '現在の登録データを初期の6語に戻しますか？', () => {
+          openConfirm('サンプルデータに戻す', 'ことばとピンのデータを初期サンプルに戻しますか？（アルバムの写真はそのまま残ります）', () => {
             state.words = createSampleWords();
+            state.pins = createSamplePins();
             saveState();
             renderAll();
             showToast('サンプルデータに戻しました');
